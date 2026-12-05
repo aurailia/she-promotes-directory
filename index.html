@@ -4428,6 +4428,53 @@
     if (chipSets[h] && (h !== state.tab || h === 'vip')) setSection(h, true);
   });
 
+  /* ---------- Live changes ----------
+     Events and collabs you approve in the Updater, and members you pause, come from your Google Script,
+     so they show right away with no upload. directory.json wins over any live change older than the file.
+     If the Script is slow or down, the Directory just shows directory.json. */
+  var liveFetch = function () {
+    if (!window.fetch || !window.Promise) return Promise.resolve(null);
+    var t = new Promise(function (res) { setTimeout(function () { res(null); }, 3500); });
+    var f = fetch(TRACK_URL + '?action=live', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    return Promise.race([f, t]);
+  };
+  var applyLive = function (lv) {
+    var ok = lv && lv.ok;
+    var nk = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+    var fileAt = Date.parse(data.updated || '') || 0;
+    var hidden = {};
+    if (ok) (lv.hidden || []).forEach(function (h) { if (h) hidden[h.kind + '|' + h.id] = true; });
+    var merge = function (key, kind, list) {
+      var cur = Array.isArray(data[key]) ? data[key].slice() : [];
+      var ids = {};
+      cur.forEach(function (x) { if (x && x.id) ids[x.id] = true; });
+      (ok ? list || [] : []).forEach(function (x) {
+        if (!x || !x.id || ids[x.id] || (Date.parse(x._at || '') || 0) <= fileAt) return;
+        var c = {};
+        Object.keys(x).forEach(function (k) { if (k.charAt(0) !== '_') c[k] = x[k]; });
+        cur.push(c); ids[x.id] = true;
+      });
+      data[key] = cur.filter(function (x) { return x && !hidden[kind + '|' + x.id]; });
+    };
+    merge('events', 'event', lv && lv.events);
+    merge('collabs', 'collab', lv && lv.collabs);
+    /* paused members: off the Directory, Featured page too, until you bring them back */
+    var offId = {}, offName = {}, back = {};
+    if (ok) (lv.members || []).forEach(function (m) {
+      if (!m) return;
+      if (m.status === 'paused' || m.status === 'removed') { offId[m.id] = true; if (m.name) offName[nk(m.name)] = true; }
+      else if (m.status === 'live') back[m.id] = true;
+    });
+    (data.members || []).forEach(function (m) { if (m && m.paused && !back[m.id]) { offId[m.id] = true; if (m.name) offName[nk(m.name)] = true; } });
+    if (!Object.keys(offId).length) return;
+    data.members = (data.members || []).filter(function (m) { return m && !offId[m.id] && !(m.name && offName[nk(m.name)]); });
+    data.vips = (data.vips || []).filter(function (v) { return v && !(v.name && offName[nk(v.name)]); });
+    if (data.spotlight && data.spotlight.vip && !data.vips.some(function (v) { return v.id === data.spotlight.vip; })) data.spotlight = null;
+  };
+  var go = function (lv) { try { applyLive(lv); } catch (e) { /* show the file as it is */ } start(); };
+
   var embedded = document.getElementById('embedded-data');
   if (embedded) {
     try { data = JSON.parse(embedded.textContent); } catch (e) { /* ignore */ }
@@ -4435,7 +4482,8 @@
   } else {
     fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (json) { if (json && typeof json === 'object') data = json; start(); })
+      .then(function (json) { if (json && typeof json === 'object') data = json; return liveFetch(); })
+      .then(go)
       .catch(function () { start(); });
   }
 })();

@@ -367,9 +367,9 @@
   <section class="panel" data-sec="events" id="eventsPanel">
     <div class="step">Step 3</div>
     <h2>&#127915; Upcoming Events</h2>
-    <p class="help">Members share events through the Directory form. They land in the <b>Events</b> tab of your responses Sheet. Check the Approved box on the ones you want, then download that tab as a CSV and choose it here. You can also add an event by hand. Past events drop off the Directory on their own.</p>
+    <p class="help">Members share events through the Directory form, and new ones show up here on their own. Tap <b>Approve</b> and it&rsquo;s live on the Directory right away. No upload needed. You can also add an event by hand. Past events drop off the Directory on their own.</p>
     <div class="row">
-      <label class="file"><input type="file" id="evCsv" accept=".csv,text/csv"><span class="btn btn-primary">Choose Events CSV</span></label>
+      <label class="file"><input type="file" id="evCsv" accept=".csv,text/csv"><span class="btn btn-ghost">Choose Events CSV</span></label>
       <button class="btn btn-ghost" type="button" id="evAdd">Add an event by hand</button>
     </div>
     <div class="status" id="evStatus" aria-live="polite"></div>
@@ -389,13 +389,26 @@
   <!-- COLLAB BOARD -->
   <section class="panel" data-sec="collabs" id="collabPanel">
     <h2>&#129309; Collab Board</h2>
-    <p class="help">Members post collabs through the Directory form. They land in the <b>Collabs</b> tab of your responses Sheet. Download that tab as a CSV and choose it here, then approve the ones you want with one tap. Collabs with an &ldquo;open until&rdquo; date drop off the Directory on their own. Found her person? Tap Remove.</p>
+    <p class="help">Members post collabs through the Directory form, and new ones show up here on their own. Tap <b>Approve</b> and it&rsquo;s live on the Collab Board right away. Collabs with an &ldquo;open until&rdquo; date drop off the Directory on their own. Found her person? Tap Remove and it comes down right away.</p>
     <div class="row">
-      <label class="file"><input type="file" id="koCsv" accept=".csv,text/csv"><span class="btn btn-primary">Choose Collabs CSV</span></label>
+      <label class="file"><input type="file" id="koCsv" accept=".csv,text/csv"><span class="btn btn-ghost">Choose Collabs CSV</span></label>
     </div>
     <div class="status" id="koStatus" aria-live="polite"></div>
     <div id="koWaitHost"></div>
     <div class="list" id="koList"></div>
+  </section>
+
+  <!-- MEMBERS -->
+  <section class="panel" data-sec="members" id="membersPanel">
+    <h2>&#128101; Members</h2>
+    <p class="help">Pause someone who isn&rsquo;t Premium or VIP anymore. Her listing and Featured page come off the Directory right away, her private edit link stops working, and everything stays saved. Tap <b>Bring back</b> when she rejoins. <b>Remove for good</b> also takes her out of your Directory file next time you download it.</p>
+    <div class="grid2" id="mbKeyRow" hidden>
+      <div><label class="f" for="mbKey">Your private key <span class="sub">(the ADMIN_KEY in your Google Script, saved in this browser)</span></label><input type="password" id="mbKey" autocomplete="off"></div>
+      <div style="align-self:end"><button class="btn btn-primary" type="button" id="mbKeySave">Save my key</button></div>
+    </div>
+    <div class="row"><input type="search" id="mbFind" placeholder="Find a member by name" style="flex:1;min-width:200px"></div>
+    <div class="status" id="mbStatus" aria-live="polite"></div>
+    <div class="list" id="mbList"></div>
   </section>
 
   <!-- 3. CSV -->
@@ -1876,7 +1889,7 @@
   var collabs = [], waitingCollabs = [], koConfirm = '';
   var todayKey = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
   var saveCollabs = function () { saved.collabsDraft = { collabs: collabs, savedAt: Date.now() }; persist(); };
-  var handleCollabsCSV = function (rows) {
+  var handleCollabsCSV = function (rows, fromLive) {
     var st = $('koStatus');
     if (rows.length < 2) { st.textContent = 'That Collabs CSV looks empty.'; return; }
     var H = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
@@ -1898,15 +1911,19 @@
       if (nc.contact === 'link' && !nc.link) nc.contact = 'skool';
       if (nc.contact === 'link') delete nc.skool;
       if (nc.until && nc.until < todayKey()) { past++; return; }
+      var lvs = liveState['collab|' + nc.id];
+      if (lvs === 'hidden' || lvs === 'declined') return;
       if (!truthy(col(r, 'Approved')) && !saved.koApproved[nc.id]) {
         nc._tier = col(r, 'Premium or VIP'); nc._skoolP = cleanUrl(col(r, 'Skool profile'));
         if (!collabs.some(function (x) { return x.id === nc.id; })) { waitingCollabs.push(nc); waiting++; }
         return;
       }
       var i = -1; collabs.forEach(function (x, k) { if (x.id === nc.id) i = k; });
+      if (fromLive) { if (i === -1 && lvs === 'live') { collabs.push(nc); added++; } return; }
       if (i === -1) { collabs.push(nc); added++; } else { collabs[i] = nc; updated++; }
     });
     saveCollabs(); renderCollabs(); renderStats(); renderCollabWaiting();
+    if (fromLive) { st.textContent = waiting ? waiting + ' new collab' + (waiting === 1 ? '' : 's') + ' waiting for you.' : ''; return; }
     var bits = [added + ' approved collab' + (added === 1 ? '' : 's') + ' added'];
     if (updated) bits.push(updated + ' updated');
     if (waiting) bits.push(waiting + ' waiting for your approval');
@@ -1921,7 +1938,7 @@
     if (!waitingCollabs.length) return;
     var box = el('div', 'ev-wait');
     box.appendChild(el('h3', '', 'Waiting for your approval (' + waitingCollabs.length + ')'));
-    box.appendChild(el('p', 'sub', 'Look it over, then tap Approve. It goes on the Collab Board the next time you download your directory.json.'));
+    box.appendChild(el('p', 'sub', adminKey() ? 'Look it over, then tap Approve. It goes live on the Collab Board right away.' : 'Look it over, then tap Approve. It goes on the Collab Board the next time you download your directory.json.'));
     waitingCollabs.forEach(function (c, idx) {
       var it = el('div', 'item');
       it.appendChild(el('div', 'name', c.title));
@@ -1939,11 +1956,22 @@
         saved.koApproved[nc.id] = Date.now();
         collabs.push(nc); waitingCollabs.splice(idx, 1);
         saveCollabs(); persist(); renderCollabs(); renderStats(); renderCollabWaiting(); renderNav();
-        $('koStatus').textContent = '\u2713 ' + nc.title + ' approved. Download your directory.json to make it live.';
+        $('koStatus').textContent = 'Approving ' + nc.title + '...';
+        livePost('approve', { type: 'collab', id: nc.id, name: nc.name || '', data: nc }).then(function (res) {
+          if (res.ok) liveState['collab|' + nc.id] = 'live';
+          $('koStatus').textContent = '\u2713 ' + nc.title + (res.ok ? ' approved. It\u2019s live on the Collab Board now.' : ' approved here. ' + liveMsg(res));
+        });
       });
       var no = el('button', 'btn btn-ghost btn-sm', 'Not now'); no.type = 'button';
       no.addEventListener('click', function () { waitingCollabs.splice(idx, 1); renderCollabWaiting(); renderNav(); });
-      acts.appendChild(ok); acts.appendChild(no);
+      var dc = el('button', 'btn btn-ghost btn-sm', declineConfirm === 'collab|' + c.id ? 'Tap again to turn it down' : 'Turn down'); dc.type = 'button';
+      dc.addEventListener('click', function () {
+        if (declineConfirm !== 'collab|' + c.id) { declineConfirm = 'collab|' + c.id; renderCollabWaiting(); return; }
+        declineConfirm = '';
+        waitingCollabs.splice(idx, 1); liveState['collab|' + c.id] = 'declined'; renderCollabWaiting(); renderNav();
+        livePost('decline', { type: 'collab', id: c.id, name: c.name || '' }).then(function (res) { $('koStatus').textContent = res.ok ? 'Turned down. It won\u2019t show up here again.' : 'Turned down for now. ' + liveMsg(res); });
+      });
+      acts.appendChild(ok); acts.appendChild(no); if (adminKey()) acts.appendChild(dc);
       it.appendChild(acts);
       box.appendChild(it);
     });
@@ -1965,7 +1993,11 @@
         koConfirm = '';
         collabs = collabs.filter(function (x) { return x.id !== c.id; });
         saveCollabs(); renderCollabs(); renderStats();
-        $('koStatus').textContent = 'Removed. Download and upload directory.json to update the Directory.';
+        liveState['collab|' + c.id] = 'hidden';
+        $('koStatus').textContent = 'Removing...';
+        livePost('hide', { type: 'collab', id: c.id, name: c.name || '' }).then(function (res) {
+          $('koStatus').textContent = res.ok ? 'Removed. It\u2019s off the Collab Board now.' : 'Removed here. ' + liveMsg(res);
+        });
       });
       row.appendChild(rb);
       it.appendChild(row);
@@ -2009,7 +2041,7 @@
   };
   var blankEvent = function () { return { id: '', title: '', host: '', hostBusiness: '', desc: '', image: '', date: '', start: '', end: '', tz: 'America/Los_Angeles', cost: 'free', price: '', mode: 'online', venue: '', address: '', city: '', region: '', country: '', where: 'skool', community: '', joinCost: '', link: '', categories: [] }; };
   /* Approved events from the Events tab of your responses Sheet */
-  var handleEventsCSV = function (rows) {
+  var handleEventsCSV = function (rows, fromLive) {
     var st = $('evStatus');
     if (rows.length < 2) { st.textContent = 'That Events CSV looks empty.'; return; }
     var H = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
@@ -2040,6 +2072,8 @@
       if (ne.endDate) ne.endUtc = Math.max(ne.endUtc, zoned(ne.endDate, ne.end && ne.end > '00:00' ? ne.end : '23:59', ne.tz));
       else delete ne.endDate;
       if (ne.endUtc < Date.now()) { past++; return; }
+      var lvs = liveState['event|' + ne.id];
+      if (lvs === 'hidden' || lvs === 'declined') return;
       /* not approved yet: show it here so you can look and approve with one tap */
       if (!truthy(col(r, 'Approved')) && !saved.evApproved[ne.id]) {
         ne._email = col(r, 'Host email'); ne._skool = cleanUrl(col(r, 'Host Skool profile')); ne._tier = col(r, 'Premium or VIP');
@@ -2048,10 +2082,13 @@
         return;
       }
       var i = -1; events.forEach(function (x, k) { if (x.id === ne.id) i = k; });
+      /* from your Google Sheet: only bring in ones you approved here, so an event you removed before doesn't come back */
+      if (fromLive) { if (i === -1 && lvs === 'live') { events.push(ne); added++; } return; }
       if (i === -1) { events.push(ne); added++; }
       else if (events[i].fromForm && !events[i].editedByHand) { events[i] = ne; updated++; }
     });
     saveEvents(); renderEvents(); renderStats();
+    if (fromLive) { st.textContent = waiting ? waiting + ' new event' + (waiting === 1 ? '' : 's') + ' waiting for you.' : ''; renderWaiting(); return; }
     var bits = [];
     bits.push(added + ' approved event' + (added === 1 ? '' : 's') + ' added');
     if (updated) bits.push(updated + ' updated');
@@ -2075,7 +2112,7 @@
     if (!waitingEvents.length) return;
     var box = el('div', 'ev-wait'); box.id = 'evWaitBox';
     box.appendChild(el('h3', '', 'Waiting for your approval (' + waitingEvents.length + ')'));
-    box.appendChild(el('p', 'sub', 'Look it over, then tap Approve. It goes on the Upcoming Events page the next time you download your directory.json.'));
+    box.appendChild(el('p', 'sub', adminKey() ? 'Look it over, then tap Approve. It goes live on Upcoming Events right away.' : 'Look it over, then tap Approve. It goes on the Upcoming Events page the next time you download your directory.json.'));
     waitingEvents.forEach(function (e, idx) {
       var it = el('div', 'item');
       var top = el('div', 'ev-wait-top');
@@ -2097,13 +2134,25 @@
         var ne = {}; Object.keys(e).forEach(function (k) { if (k.charAt(0) !== '_') ne[k] = e[k]; });
         saved.evApproved[ne.id] = Date.now();
         events.push(ne); waitingEvents.splice(idx, 1);
-        saveEvents(); persist(); renderEvents(); renderStats(); renderWaiting();
-        var n = el('div', 'note ok', '\u2713 ' + ne.title + ' approved and added to Upcoming Events. Download your directory.json to make it live.');
+        saveEvents(); persist(); renderEvents(); renderStats(); renderWaiting(); renderNav();
+        var n = el('div', 'note ok', 'Approving ' + ne.title + '...');
         rp.insertBefore(n, rp.firstChild);
+        livePost('approve', { type: 'event', id: ne.id, name: ne.host || '', data: ne }).then(function (res) {
+          if (res.ok) liveState['event|' + ne.id] = 'live';
+          n.textContent = '\u2713 ' + ne.title + (res.ok ? ' approved. It\u2019s live on Upcoming Events now.' : ' approved here. ' + liveMsg(res));
+          if (!res.ok) n.className = 'note warn';
+        });
       });
       var no = el('button', 'btn btn-ghost btn-sm', 'Not now'); no.type = 'button';
-      no.addEventListener('click', function () { waitingEvents.splice(idx, 1); renderWaiting(); });
-      acts.appendChild(ok); acts.appendChild(no);
+      no.addEventListener('click', function () { waitingEvents.splice(idx, 1); renderWaiting(); renderNav(); });
+      var dc = el('button', 'btn btn-ghost btn-sm', declineConfirm === 'event|' + e.id ? 'Tap again to turn it down' : 'Turn down'); dc.type = 'button';
+      dc.addEventListener('click', function () {
+        if (declineConfirm !== 'event|' + e.id) { declineConfirm = 'event|' + e.id; renderWaiting(); return; }
+        declineConfirm = '';
+        waitingEvents.splice(idx, 1); liveState['event|' + e.id] = 'declined'; renderWaiting(); renderNav();
+        livePost('decline', { type: 'event', id: e.id, name: e.host || '' }).then(function (res) { $('evStatus').textContent = res.ok ? 'Turned down. It won\u2019t show up here again.' : 'Turned down for now. ' + liveMsg(res); });
+      });
+      acts.appendChild(ok); acts.appendChild(no); if (adminKey()) acts.appendChild(dc);
       it.appendChild(acts);
       box.appendChild(it);
     });
@@ -2137,7 +2186,11 @@
         evConfirm = '';
         events = events.filter(function (x) { return x.id !== e.id; });
         saveEvents(); renderEvents(); renderStats();
-        $('evStatus').textContent = 'Removed. Download and upload directory.json to update the Directory.';
+        liveState['event|' + e.id] = 'hidden';
+        $('evStatus').textContent = 'Removing...';
+        livePost('hide', { type: 'event', id: e.id, name: e.host || '' }).then(function (res) {
+          $('evStatus').textContent = res.ok ? 'Removed. It\u2019s off Upcoming Events now.' : 'Removed here. ' + liveMsg(res);
+        });
       });
       row.appendChild(rb);
       it.appendChild(row);
@@ -2350,7 +2403,7 @@
     return box;
   };
   var buildOutput = function () {
-    var members = allMembers().filter(function (m) { return statusOf(m.id) === 'live'; }).map(function (m) {
+    var members = allMembers().filter(function (m) { return statusOf(m.id) === 'live' && !(liveMembers[m.id] && liveMembers[m.id].status === 'removed'); }).map(function (m) {
       var o = {};
       /* keep any hand-added bonus recommendations from the live Directory */
       if (!m.extraRecommends) current.members.forEach(function (c) { if (c.id === m.id && c.extraRecommends) m.extraRecommends = c.extraRecommends; });
@@ -2359,6 +2412,7 @@
         .forEach(function (k) { if (m[k] != null) o[k] = m[k]; });
       var lk = m._fromCurrent ? (m.locked || []) : lockedKeys(m.id, m._date);
       if (lk.length) o.locked = lk;
+      if (liveMembers[m.id] && liveMembers[m.id].status === 'paused') o.paused = true;
       return o;
     });
     var sp = spotlight && spotlight.vip && vipOf(spotlight.vip) ? { vip: spotlight.vip, note: spotlight.note || '' } : null;
@@ -2515,6 +2569,107 @@
     renderFeatured(); renderStats();
   });
 
+  /* ---------- Live changes ----------
+     With your private key saved in this browser, approvals, removals and pauses go live on the
+     Directory right away through your Google Script. No upload needed for those. */
+  var liveState = {};   /* 'event|id' or 'collab|id' -> live, hidden or declined */
+  var liveMembers = {}; /* member id -> { status, name } */
+  var declineConfirm = '', mbConfirm = '';
+  var adminKey = function () { try { return localStorage.getItem('spStatsKey') || ''; } catch (e) { return ''; } };
+  var livePost = function (op, extra) {
+    var key = adminKey();
+    if (!key) return Promise.resolve({ ok: false, error: 'nokey' });
+    var body = { kind: 'admin', key: key, op: op };
+    Object.keys(extra || {}).forEach(function (k) { body[k] = extra[k]; });
+    return fetch(STATS_URL, { method: 'POST', body: JSON.stringify(body) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { return { ok: false, error: 'reply' }; } })
+      .catch(function () { return { ok: false, error: 'offline' }; });
+  };
+  var liveMsg = function (res) {
+    var e = res && res.error;
+    if (e === 'nokey') return 'To make it live right away, save your private key in Members or Directory stats. For now, download directory.json and upload it.';
+    if (e === 'key') return 'Your saved key doesn’t match the ADMIN_KEY in your Google Script, so it didn’t go live. Check the key in Members.';
+    if (e === 'name_required' || e === 'bad_request') return 'Your Google Script is still the old version. In Apps Script: Deploy, Manage deployments, the pencil, Version: New version, Deploy. Then try again.';
+    return 'I couldn’t reach your Google Script, so it didn’t go live yet. Try again in a minute, or download directory.json and upload it.';
+  };
+  var liveSync = function () {
+    if (!adminKey()) { renderMembers(); return; }
+    livePost('sync').then(function (res) {
+      if (!res.ok) { $('mbStatus').textContent = liveMsg(res); renderMembers(); return; }
+      liveState = {}; liveMembers = {};
+      (res.live || []).forEach(function (r) {
+        if (r.kind === 'member') liveMembers[r.id] = { status: r.status, name: r.name, updated: r.updated };
+        else liveState[r.kind + '|' + r.id] = r.status;
+      });
+      if (res.events && res.events.length > 1) handleEventsCSV(res.events, true);
+      if (res.collabs && res.collabs.length > 1) handleCollabsCSV(res.collabs, true);
+      $('mbStatus').textContent = '';
+      renderMembers(); renderNav();
+    });
+  };
+  var vipNames = function () { var o = {}; (vips || []).forEach(function (v) { o[nameKey(v.name)] = true; }); return o; };
+  var renderMembers = function () {
+    var list = $('mbList'); if (!list) return;
+    $('mbKeyRow').hidden = !!adminKey();
+    list.innerHTML = '';
+    if (!adminKey()) { list.appendChild(el('p', 'sub', 'Save your private key above first. It’s the ADMIN_KEY in your Google Script, the same one you use for Directory stats.')); return; }
+    var q = nameKey($('mbFind').value), vn = vipNames();
+    var ms = allMembers().filter(function (m) { return statusOf(m.id) === 'live' && m.name && (!q || nameKey(m.name + ' ' + (m.business || '')).indexOf(q) !== -1); });
+    var stOf = function (m) { return (liveMembers[m.id] && liveMembers[m.id].status) || 'live'; };
+    ms = ms.filter(function (m) { return stOf(m) !== 'removed'; });
+    ms.sort(function (a, b) { var pa = stOf(a) === 'paused' ? 0 : 1, pb = stOf(b) === 'paused' ? 0 : 1; return pa - pb || String(a.name).localeCompare(String(b.name)); });
+    if (!ms.length) { list.appendChild(el('p', 'sub', q ? 'Nobody by that name.' : 'No members yet.')); return; }
+    ms.forEach(function (m) {
+      var st = stOf(m), paused = st === 'paused';
+      var it = el('div', 'item' + (paused ? ' past' : ''));
+      var top = el('div', 'item-top');
+      top.appendChild(thumb(m.photo, m.name));
+      var t = el('div', 'grow');
+      t.appendChild(el('div', 'nm', m.name));
+      var since = paused && liveMembers[m.id].updated ? ' since ' + new Date(liveMembers[m.id].updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+      t.appendChild(el('div', 'sub', [vn[nameKey(m.name)] ? 'VIP' : 'Premium', m.business || '', paused ? 'Paused' + since + ', hidden on the Directory' : 'Live'].filter(Boolean).join(' · ')));
+      top.appendChild(t);
+      it.appendChild(top);
+      var row = el('div', 'row'); row.style.marginTop = '0';
+      var act = function (op, label, done) {
+        $('mbStatus').textContent = label;
+        livePost(op, { id: m.id, name: m.name }).then(function (res) {
+          if (res.ok) { liveMembers[m.id] = { status: res.status, name: m.name, updated: new Date().toISOString() }; $('mbStatus').textContent = done; }
+          else $('mbStatus').textContent = liveMsg(res);
+          renderMembers(); renderNav();
+        });
+      };
+      var pb = el('button', 'btn btn-sm ' + (paused ? 'btn-primary' : 'btn-ghost'), paused ? 'Bring back' : 'Pause'); pb.type = 'button';
+      pb.addEventListener('click', function () {
+        if (paused) act('unpause', 'Bringing ' + m.name + ' back...', m.name + ' is back on the Directory.');
+        else act('pause', 'Pausing ' + m.name + '...', m.name + ' is paused. She’s off the Directory now. Tap Bring back anytime.');
+      });
+      row.appendChild(pb);
+      var rb = el('button', 'btn btn-ghost btn-sm', mbConfirm === m.id ? 'Tap again to remove for good' : 'Remove for good'); rb.type = 'button';
+      rb.addEventListener('click', function () {
+        if (mbConfirm !== m.id) { mbConfirm = m.id; renderMembers(); return; }
+        mbConfirm = '';
+        setStatus(m.id, 'hidden');
+        vips = vips.filter(function (v) { return nameKey(v.name) !== nameKey(m.name); });
+        if (spotlight && !vipOf(spotlight.vip)) spotlight = null;
+        saveSpot();
+        act('remove', 'Removing ' + m.name + '...', m.name + ' is off the Directory. Download directory.json next time and she’s out of the file too.');
+      });
+      row.appendChild(rb);
+      it.appendChild(row);
+      list.appendChild(it);
+    });
+  };
+  $('mbFind').addEventListener('input', renderMembers);
+  $('mbKeySave').addEventListener('click', function () {
+    var k = $('mbKey').value.trim(); if (!k) return;
+    try { localStorage.setItem('spStatsKey', k); } catch (e) { /* fine */ }
+    $('stKey').value = k; $('mbKey').value = '';
+    $('mbStatus').textContent = 'Saved. Checking your Google Script...';
+    liveSync();
+  });
+
   /* ---------- Left menu: one section at a time ---------- */
   var SECS = [
     { h: 'Every week' },
@@ -2526,6 +2681,7 @@
     { h: 'Anytime' },
     { id: 'picks', label: 'Promo communities and tools' },
     { id: 'collabs', label: 'Collab Board' },
+    { id: 'members', label: 'Members' },
     { id: 'insides', label: 'What\u2019s inside and levels' },
     { id: 'stats', label: 'Directory stats' },
     { id: 'current', label: 'Your current Directory' }
@@ -2558,6 +2714,7 @@
   $('stLoad').addEventListener('click', function () {
     var key = $('stKey').value.trim();
     try { localStorage.setItem('spStatsKey', key); } catch (e) { /* fine */ }
+    liveSync();
     $('stStatus').textContent = 'Loading...';
     fetch(STATS_URL + '?action=allstats&key=' + encodeURIComponent(key))
       .then(function (r) { return r.text(); })
@@ -2575,11 +2732,14 @@
   var labelOf = function (id) { return SECS.filter(function (x) { return x.id === id; })[0].label; };
   var secNow = 'import';
   try { var ls = localStorage.getItem('spUpdaterSec'); if (ls && SECS.some(function (x) { return x.id === ls; })) secNow = ls; } catch (e) { /* fine */ }
+  /* a link from your email, like updater.html#events, opens that section */
+  (function () { var hs = (location.hash || '').replace('#', ''); if (hs && SECS.some(function (x) { return x.id === hs; })) secNow = hs; })();
   var secBadge = function (id) {
     try {
       if (id === 'review') { var nn = 0; allMembers().forEach(function (m) { var c = changesFor(m); if (c === 'new' || (c && c.length)) nn++; }); return nn ? nn + ' to check' : ''; }
       if (id === 'events') return waitingEvents.length ? waitingEvents.length + ' waiting' : '';
       if (id === 'collabs') return waitingCollabs.length ? waitingCollabs.length + ' waiting' : '';
+      if (id === 'members') { var np = 0; Object.keys(liveMembers).forEach(function (k) { if (liveMembers[k].status === 'paused') np++; }); return np ? np + ' paused' : ''; }
     } catch (e) { /* fine */ }
     return '';
   };
@@ -2632,8 +2792,9 @@
   renderFeatured(); renderStats();
   fetch('directory.json?v=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (json) { useCurrent(json, 'your current Directory'); })
+    .then(function (json) { useCurrent(json, 'your current Directory'); liveSync(); })
     .catch(function () {
+      liveSync();
       if (saved.featuredDraft) { featured = saved.featuredDraft; renderFeatured(); renderStats(); }
       if (saved.vipDraft) { vips = saved.vipDraft.vips || []; spotlight = saved.vipDraft.spotlight || null; }
       if (saved.eventsDraft) events = saved.eventsDraft.events || [];

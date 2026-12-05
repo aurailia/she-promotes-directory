@@ -187,6 +187,11 @@
   #statsBox summary::-webkit-details-marker { display: none; }
   #statsBox summary .tog { font-family: 'Inter', system-ui, sans-serif; font-size: 13px; color: var(--gold); }
   #statsBox.later { display: none; }
+  .lost-link { margin: 4px 0 18px; }
+  .lost-link .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--gold-bright); text-decoration: underline; cursor: pointer; }
+  .lost-link .link-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .lost-link .link-row input { flex: 1; min-width: 200px; }
+  .side-acts .done-actions { margin-top: 12px; }
   .st-note { font-size: 13px; opacity: 0.8; margin: 6px 0 12px; }
   .st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .st-tile { border-radius: 14px; background: rgba(255, 255, 255, 0.05); padding: 12px 14px; }
@@ -431,6 +436,7 @@
   ];
 
   var app = document.getElementById('app');
+  var PAUSED_MSG = 'Your listing is paused right now, since your Premium or VIP membership isn\'t active. Rejoined? Email team@aurailia.com and I\'ll bring your listing back.';
   var S = { step: 0, a: {}, images: {}, existing: {}, offers: 1, recs: 0, consent: false, affConsent: false, refConsent: false, token: '', errors: {}, sending: false, formError: '', busy: 0, confirmRemove: '' };
 
   /* ---------- helpers ---------- */
@@ -625,6 +631,8 @@
     if (S.hadDraft && !S.token) h += '<div class="ready fresh-bar"><span>Picking up where you left off' + (has('name') ? ' with <b>' + esc(val('name')) + '</b>' : '') + '.</span> <button type="button" class="btn btn-ghost btn-sm" id="freshStart">' + (S.freshConfirm ? 'Tap again to clear it' : 'Start a new one') + '</button></div>';
     if (picking) h += fieldHtml('want');
     if (picking && !has('want')) h += '<p class="help" style="margin-top:4px">Pick one and tap Next.</p>';
+    if (S.token && i === 0) h += '<div class="ready side-acts"><b>Got an event coming up, or looking for a collab partner?</b> Share it from here. Your name and Skool profile are already filled in.<div class="done-actions"><button type="button" class="btn btn-ghost btn-sm" id="doneEvent">Share an event</button><button type="button" class="btn btn-ghost btn-sm" id="doneCollab">Post a collab</button></div></div>';
+    if (picking && val('want') === WANT_LIST && !has('name')) h += linkHtml();
     var aiFirst = i === 0 && (S.token || val('want') === WANT_LIST);
     if (aiFirst) h += aiHtml();
     if (i === 0 && isCollab()) h += '<div class="ready"><b>The Collab Board is for She Promotes™ Premium and VIP members.</b> Looking for guests for your podcast or summit, offering yourself as a speaker, or want a co-host? Post it here. It takes about 3 minutes. I\'ll check it and add it to the Collab Board.</div>';
@@ -646,6 +654,14 @@
     if (!S.token) h += '<p class="saved-note">Your answers save on this device as you go. If you leave before sending, you\'ll need to add your images again.</p>';
     app.innerHTML = h;
     if (top) { window.scrollTo(0, 0); var t = document.getElementById('stepTitle'); if (t) t.focus({ preventScroll: true }); }
+  }
+  /* Already listed but lost her private link? She gets it by email. */
+  function linkHtml() {
+    if (!S.linkOpen) return '<p class="help lost-link">Already in the Directory? <button type="button" class="linkish" id="linkOpen">Get your private link by email</button> to update your listing.</p>';
+    var h = '<div class="ready lost-link"><label for="linkEmail"><b>The email you used for your listing</b></label>';
+    h += '<div class="link-row"><input type="email" id="linkEmail" autocomplete="email" value="' + esc(S.linkEmail || '') + '"><button type="button" class="btn btn-primary btn-sm" id="linkSend"' + (S.linkBusy ? ' disabled' : '') + '>' + (S.linkBusy ? 'Sending...' : 'Send my link') + '</button></div>';
+    if (S.linkNote) h += '<p class="help" role="status">' + esc(S.linkNote) + '</p>';
+    return h + '</div>';
   }
   function clearEventDraft() {
     EVENT_KEYS.forEach(function (k) { delete S.a[k]; });
@@ -1214,9 +1230,9 @@
     fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
       .then(function (res) { S.sending = false; if (!res || !res.ok) throw new Error((res && res.error) || 'failed'); if (res.existing) { renderExisting(res); return; } clearDraft(); renderDone(res); })
-      .catch(function () {
+      .catch(function (err) {
         S.sending = false;
-        S.formError = 'That didn\'t go through, but your answers are still here. Please try again. If it keeps happening, email team@aurailia.com.';
+        S.formError = err && err.message === 'paused' ? PAUSED_MSG : 'That didn\'t go through, but your answers are still here. Please try again. If it keeps happening, email team@aurailia.com.';
         render(false); var e = document.querySelector('.form-error'); if (e) e.scrollIntoView({ block: 'center' });
       });
   }
@@ -1339,6 +1355,7 @@
   /* ---------- events ---------- */
   app.addEventListener('input', function (e) {
     if (e.target.id === 'aiPaste') { S.aiText = e.target.value; return; }
+    if (e.target.id === 'linkEmail') { S.linkEmail = e.target.value; return; }
     var k = e.target.getAttribute('data-a'); if (!k) return;
     S.a[k] = e.target.value;
     var c = app.querySelector('[data-count="' + k + '"]'); if (c) c.textContent = e.target.value.length + ' / ' + F[k].max;
@@ -1361,6 +1378,18 @@
     if (!t) return;
     if (t.id === 'doneEvent' || t.id === 'doneAnother') { startEvent(); return; }
     if (t.id === 'doneCollab') { startCollab(); return; }
+    if (t.id === 'linkOpen') { S.linkOpen = true; render(false); var le = document.getElementById('linkEmail'); if (le) le.focus(); return; }
+    if (t.id === 'linkSend') {
+      var em = (document.getElementById('linkEmail') || {}).value || '';
+      S.linkEmail = em.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.linkEmail)) { S.linkNote = 'Please type the email you used for your listing.'; render(false); return; }
+      S.linkBusy = true; S.linkNote = ''; render(false);
+      var done = function () { S.linkBusy = false; S.linkNote = 'If that email has a listing, your private link is on its way. Check spam or promotions too. Still nothing? Email team@aurailia.com.'; render(false); };
+      if (!LIVE) { done(); return; }
+      fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'sendlink', email: S.linkEmail }) })
+        .then(done, done);
+      return;
+    }
     if (t.getAttribute('data-aimode')) { S.aiMode = t.getAttribute('data-aimode'); S.aiCopied = false; var ym = window.pageYOffset; render(false); window.scrollTo(0, ym); return; }
     if (t.id === 'aiToggle') { S.aiOpen = true; render(false); var bx = app.querySelector('.ai-box'); if (bx) bx.scrollIntoView({ block: 'start' }); return; }
     if (t.id === 'aiCopy') {
@@ -1425,6 +1454,8 @@
   });
   app.addEventListener('submit', function (e) {
     e.preventDefault();
+    var ae = document.activeElement;
+    if (ae && ae.id === 'linkEmail') { var ls = document.getElementById('linkSend'); if (ls) ls.click(); return; }
     if (S.sending || S.busy) return;
     var errs = validate();
     if (Object.keys(errs).length) { showErrors(errs); return; }
@@ -1481,6 +1512,7 @@
     fetch(SCRIPT_URL + '?action=load&token=' + encodeURIComponent(token))
       .then(function (r) { return r.json(); })
       .then(function (res) {
+        if (res && res.error === 'paused') throw new Error('paused');
         if (!res || !res.ok) throw new Error('nf');
         S.token = token;
         loadStats(token);
@@ -1491,7 +1523,7 @@
           .then(function (data) { try { liveOverlay(ans, imgs, data); } catch (e) { /* use the Sheet */ } done(); })
           .catch(done);
       })
-      .catch(function () { app.innerHTML = '<div class="center-msg">I couldn\'t find your answers with that link. Please email team@aurailia.com and I\'ll help you.</div>'; });
+      .catch(function (err) { app.innerHTML = '<div class="center-msg">' + (err && err.message === 'paused' ? esc(PAUSED_MSG) : 'I couldn\'t find your answers with that link. Please email team@aurailia.com and I\'ll help you.') + '</div>'; });
   } else {
     loadDraft();
     var share = '';
