@@ -196,6 +196,7 @@
   .st-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold, #e8c47a); }
   .st-table th:first-child, .st-table td.nm { text-align: left; }
   .st-table td.zero { opacity: 0.4; }
+  .sub.sent { color: #f3d89b; font-size: 13px; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -502,6 +503,14 @@
   /* Someone added by hand (or with an older form) has a different id than her form row.
      If the name matches someone already in the Directory, treat them as the same woman. */
   var nameKey = function (n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  /* "Sent Dec 3 (2 days ago)" */
+  var sentText = function (t) {
+    if (typeof t === 'string') t = Date.parse(t);
+    if (!t || !isFinite(t)) return '';
+    var d = new Date(t), days = Math.floor((Date.now() - t) / 86400000);
+    var ago = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
+    return 'Sent ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + ' (' + ago + ')';
+  };
   var linkByName = function () {
     var ids = {}, byName = {}, used = {};
     current.members.forEach(function (c) { ids[c.id] = true; if (nameKey(c.name)) byName[nameKey(c.name)] = c.id; });
@@ -1157,6 +1166,8 @@
       var t = el('div', 'grow');
       t.appendChild(el('div', 'nm', m.name));
       if (m.business) t.appendChild(el('div', 'sub', m.business));
+      var sentAt = m._date || (m._raw && m._raw._date);
+      if (!m._fromCurrent && sentAt && (chH === 'new' || (chH && chH.length))) t.appendChild(el('div', 'sub sent', sentText(sentAt)));
       top.appendChild(t);
       var pills = el('div', 'rv-pills');
       if (vipOf(m)) pills.appendChild(el('span', 'pill vip', '\u2B50 VIP'));
@@ -1561,10 +1572,37 @@
     this.value = '';
   });
 
+  /* ---------- Spotlight history ----------
+     Who's had the homepage Spotlight and when. The early ones come from your Directory's upload history on GitHub. */
+  var SPOT_SEED = [{ name: 'Sreshtha Tewari', from: '2026-10-27', to: '2026-10-29' }, { name: 'Bessie Estonactoc', from: '2026-10-29', to: '2026-11-13' },
+    { name: 'Shelly Phillips', from: '2026-11-13', to: '2026-11-21' }, { name: 'Shandanette Goodwin', from: '2026-11-21' }];
+  var spotHistory = SPOT_SEED.slice();
+  var shortDay = function (ymd) { var d = new Date(ymd + 'T12:00:00'); return isNaN(d) ? ymd : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  /* the history as it will be once you download: your new pick starts today */
+  var spotHistoryOut = function () {
+    var h = spotHistory.map(function (x) { return { name: x.name, from: x.from, to: x.to }; });
+    var cur = spotlight && spotlight.vip && vipOf(spotlight.vip) ? vipOf(spotlight.vip).name : '';
+    var last = h[h.length - 1], today = todayKey();
+    if (last && !last.to && nameKey(last.name) === nameKey(cur)) return h;
+    if (last && !last.to) last.to = today;
+    if (cur) h.push({ name: cur, from: today });
+    return h;
+  };
+  var spotLine = function (name) {
+    var runs = spotHistoryOut().filter(function (x) { return nameKey(x.name) === nameKey(name); });
+    if (!runs.length) return 'Not spotlighted yet';
+    var r = runs[runs.length - 1];
+    var txt = r.to ? 'Spotlighted ' + shortDay(r.from) + ' to ' + shortDay(r.to) : (r.from === todayKey() && !spotHistory.some(function (x) { return !x.to && nameKey(x.name) === nameKey(name); }) ? 'Starts when you download and upload' : 'Spotlighted now, since ' + shortDay(r.from));
+    return txt + (runs.length > 1 ? ' (' + runs.length + ' times)' : '');
+  };
   var renderSpotPicker = function () {
     fillQuickPick();
     var list = $('vipList');
     list.innerHTML = '';
+    if (vips.length) {
+      var never = vips.filter(function (v) { return !spotHistoryOut().some(function (x) { return nameKey(x.name) === nameKey(v.name); }); });
+      list.appendChild(el('div', 'note ' + (never.length ? 'warn' : 'ok'), never.length ? 'Not spotlighted yet: ' + never.map(function (v) { return v.name; }).join(', ') + '.' : 'Every VIP has had a turn. Pick whoever\u2019s waited longest.'));
+    }
     if (spotlight && spotlight.vip && !vipOf(spotlight.vip)) spotlight = null;
     if (!vips.length) list.appendChild(el('p', 'sub', 'No VIPs yet. Load your VIP Spotlight form CSV, or add one by hand.'));
     vips.forEach(function (v) {
@@ -1576,6 +1614,7 @@
       if (v.fromListing) nmEl.appendChild(el('span', 'tagline', 'Uses her listing'));
       t.appendChild(nmEl);
       if (v.headline) t.appendChild(el('div', 'sub', v.headline));
+      t.appendChild(el('div', 'sub sent', '\u2B50 ' + spotLine(v.name)));
       t.appendChild(el('div', 'sub', v.communities.length + (v.communities.length === 1 ? ' community, ' : ' communities, ') + v.offers.length + (v.offers.length === 1 ? ' offer' : ' offers') + (v.website ? ', website' : '') + (v.edited ? '. Edited by you.' : '.')));
       top.appendChild(t);
       it.appendChild(top);
@@ -1944,6 +1983,7 @@
       var it = el('div', 'item');
       it.appendChild(el('div', 'name', c.title));
       it.appendChild(el('div', 'sub', koLine(c) + (c._tier ? ' \u00b7 says ' + c._tier : '')));
+      if (c.added) it.appendChild(el('div', 'sub sent', sentText(c.added + 'T12:00:00')));
       if (c.desc) it.appendChild(el('p', 'ev-wait-desc', c.desc));
       var links = el('div', 'row');
       var sk = c.skool || c._skoolP;
@@ -2077,7 +2117,7 @@
       if (lvs === 'hidden' || lvs === 'declined') return;
       /* not approved yet: show it here so you can look and approve with one tap */
       if (!truthy(col(r, 'Approved')) && !saved.evApproved[ne.id]) {
-        ne._email = col(r, 'Host email'); ne._skool = cleanUrl(col(r, 'Host Skool profile')); ne._tier = col(r, 'Premium or VIP');
+        ne._email = col(r, 'Host email'); ne._sent = col(r, 'Submitted'); ne._skool = cleanUrl(col(r, 'Host Skool profile')); ne._tier = col(r, 'Premium or VIP');
         var already = events.some(function (x) { return x.id === ne.id; });
         if (!already) { waitingEvents.push(ne); waiting++; }
         return;
@@ -2122,6 +2162,7 @@
       txt.appendChild(el('div', 'name', e.title));
       txt.appendChild(el('div', 'sub', whenText(e) + ' \u00b7 ' + (e.mode === 'inperson' ? 'In person' + (e.city ? ', ' + e.city : '') : 'Online') + ' \u00b7 ' + (e.cost === 'paid' ? (e.price || 'Paid') : 'Free')));
       txt.appendChild(el('div', 'sub', 'Hosted by ' + (e.host || 'someone') + (e.hostBusiness ? ' \u00b7 ' + e.hostBusiness : '') + (e._tier ? ' \u00b7 says ' + e._tier : '')));
+      if (e._sent) txt.appendChild(el('div', 'sub sent', sentText(e._sent)));
       top.appendChild(txt);
       it.appendChild(top);
       if (e.desc) it.appendChild(el('p', 'ev-wait-desc', e.desc));
@@ -2417,7 +2458,7 @@
       return o;
     });
     var sp = spotlight && spotlight.vip && vipOf(spotlight.vip) ? { vip: spotlight.vip, note: spotlight.note || '' } : null;
-    return { version: 1, updated: new Date().toISOString(), featured: featured, spotlight: sp, vips: vips, events: events, insides: cleanInsides(), levels: cleanLevels(), collabs: collabs.filter(function (c) { return !c.until || c.until >= todayKey(); }), sections: allSections(), placements: allPlacements(), members: members };
+    return { version: 1, updated: new Date().toISOString(), featured: featured, spotlight: sp, vips: vips, spotlightHistory: spotHistoryOut(), events: events, insides: cleanInsides(), levels: cleanLevels(), collabs: collabs.filter(function (c) { return !c.until || c.until >= todayKey(); }), sections: allSections(), placements: allPlacements(), members: members };
   };
   var renderStats = function () {
     var out = buildOutput();
@@ -2483,6 +2524,7 @@
     /* A spotlight you picked but haven't uploaded wins, unless the Directory file is newer */
     var dr = saved.vipDraft, fileTime = Date.parse(json.updated || '') || 0;
     if (dr && dr.savedAt && fileTime > dr.savedAt) { dr = null; saved.vipDraft = null; persist(); }
+    spotHistory = Array.isArray(json.spotlightHistory) && json.spotlightHistory.length ? json.spotlightHistory.slice() : SPOT_SEED.slice();
     if (dr) { vips = dr.vips || []; spotlight = dr.spotlight || null; }
     else {
       vips = Array.isArray(json.vips) ? JSON.parse(JSON.stringify(json.vips)) : [];
