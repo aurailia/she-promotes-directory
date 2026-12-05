@@ -212,9 +212,10 @@
   <section class="panel" data-sec="import">
     <div class="step">Step 1</div>
     <h2>Bring in your form submissions</h2>
-    <p class="help">Open your <b>She Promotes Directory Form Responses</b> Sheet. On the first tab, choose File, Download, Comma Separated Values (.csv), and choose that file here. Download all of it every time. Duplicates are handled for you. Got new events or collabs? Download the <b>Events</b> or <b>Collabs</b> tab the same way and choose it with either button. I&rsquo;ll send it to the right place. You&rsquo;ll see each one here and can approve it with one tap.</p>
+    <p class="help">With your private key saved, the Updater checks your Sheet for you every time you open it. Tap <b>Bring them in</b> and go to Review. No CSV needed. The CSV buttons still work as a backup: open your <b>She Promotes Directory Form Responses</b> Sheet, choose File, Download, Comma Separated Values (.csv), and choose that file here. Download all of it every time. Duplicates are handled for you. Got new events or collabs? Download the <b>Events</b> or <b>Collabs</b> tab the same way and choose it with either button. I&rsquo;ll send it to the right place. You&rsquo;ll see each one here and can approve it with one tap.</p>
+    <div id="sheetNew"></div>
     <div class="row">
-      <label class="file"><input type="file" id="csvFile" accept=".csv,text/csv"><span class="btn btn-primary">Choose form CSV</span></label>
+      <label class="file"><input type="file" id="csvFile" accept=".csv,text/csv"><span class="btn btn-ghost">Choose form CSV</span></label>
       <label class="file"><input type="file" id="evCsvTop" accept=".csv,text/csv"><span class="btn btn-ghost">Choose Events CSV</span></label>
     </div>
     <div id="csvReport"></div>
@@ -851,10 +852,10 @@
     if (count) { saveSpot(); renderSpotPicker(); }
     return count;
   };
-  var handleCSV = function (text) {
+  var handleCSV = function (text) { handleRows(parseCSV(text)); };
+  var handleRows = function (rows) {
     var report = $('csvReport');
     report.innerHTML = '';
-    var rows = parseCSV(text);
     if (rows.length && rows[0].some(function (h) { return /^\s*event title\s*$/i.test(h); })) {
       report.appendChild(el('div', 'note', 'That\u2019s your Events tab, so I sent it to Upcoming Events.'));
       handleEventsCSV(rows); return;
@@ -2457,7 +2458,7 @@
 
   /* ---------- Loading ---------- */
   var useCurrent = function (json, source) {
-    current = { featured: Array.isArray(json.featured) ? json.featured : [], members: Array.isArray(json.members) ? json.members : [], placements: json.placements && typeof json.placements === 'object' ? json.placements : {}, sections: json.sections && typeof json.sections === 'object' ? json.sections : {} };
+    current = { featured: Array.isArray(json.featured) ? json.featured : [], members: Array.isArray(json.members) ? json.members : [], placements: json.placements && typeof json.placements === 'object' ? json.placements : {}, sections: json.sections && typeof json.sections === 'object' ? json.sections : {}, updated: json.updated || '' };
     /* If the Directory file has the same woman twice, keep one: the copy with your hand edits */
     (function () {
       var by = {}, order = [];
@@ -2604,9 +2605,36 @@
       });
       if (res.events && res.events.length > 1) handleEventsCSV(res.events, true);
       if (res.collabs && res.collabs.length > 1) handleCollabsCSV(res.collabs, true);
+      sheetRows = Array.isArray(res.listings) ? res.listings : null;
+      renderSheetNew();
       $('mbStatus').textContent = '';
       renderMembers(); renderNav();
     });
+  };
+  /* New or updated listings in your Sheet since your last directory.json */
+  var sheetRows = null, sheetIn = false;
+  var sheetNewCount = function () {
+    if (!sheetRows || sheetRows.length < 2 || sheetIn) return 0;
+    var H = sheetRows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var ti = H.indexOf('timestamp'), fi = H.indexOf('form state (leave as is)');
+    var since = Date.parse(current.updated || '') || 0, n = 0;
+    sheetRows.slice(1).forEach(function (r) {
+      if (fi !== -1 && /"placeholder":\s*true/.test(String(r[fi] || ''))) return;
+      var t = Date.parse(String(r[ti] || '')); if (isFinite(t) && t > since) n++;
+    });
+    return n;
+  };
+  var renderSheetNew = function () {
+    var host = $('sheetNew'); if (!host) return;
+    host.innerHTML = '';
+    if (!sheetRows) return;
+    var n = sheetNewCount();
+    if (sheetIn) { host.appendChild(el('div', 'note ok', 'Brought in from your Sheet. Go to Review and approve.')); return; }
+    var box = el('div', 'note' + (n ? ' warn' : ' ok'), n ? n + ' new or updated listing' + (n === 1 ? '' : 's') + ' in your Sheet since your last upload.' : 'Nothing new in your Sheet since your last upload.');
+    host.appendChild(box);
+    var b = el('button', 'btn btn-primary', n ? 'Bring them in' : 'Bring in everything anyway'); b.type = 'button';
+    b.addEventListener('click', function () { handleRows(sheetRows); sheetIn = true; renderSheetNew(); renderNav(); goSec('review'); });
+    var row = el('div', 'row'); row.appendChild(b); host.appendChild(row);
   };
   var vipNames = function () { var o = {}; (vips || []).forEach(function (v) { o[nameKey(v.name)] = true; }); return o; };
   var renderMembers = function () {
@@ -2737,6 +2765,7 @@
   var secBadge = function (id) {
     try {
       if (id === 'review') { var nn = 0; allMembers().forEach(function (m) { var c = changesFor(m); if (c === 'new' || (c && c.length)) nn++; }); return nn ? nn + ' to check' : ''; }
+      if (id === 'import') { var sn = sheetNewCount(); return sn ? sn + ' new' : ''; }
       if (id === 'events') return waitingEvents.length ? waitingEvents.length + ' waiting' : '';
       if (id === 'collabs') return waitingCollabs.length ? waitingCollabs.length + ' waiting' : '';
       if (id === 'members') { var np = 0; Object.keys(liveMembers).forEach(function (k) { if (liveMembers[k].status === 'paused') np++; }); return np ? np + ' paused' : ''; }
