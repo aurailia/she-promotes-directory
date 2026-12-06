@@ -2684,6 +2684,28 @@
 
   var secName = function (it) { return it.sec; };
   var secsOf = function (it) { return it.secs || [it.sec]; };
+  /* Mix every list so one woman's cards never sit side by side, and put Aurailia's own last.
+     Whoever shared the link keeps her spot at the top. */
+  var OWNER_NAME = 'aurailiaarnold';
+  var ownerOf = function (it) {
+    var m = !it ? null : it.k ? (it.k === 'o' || it.k === 'c' ? it.m : null) : it.f ? null : it.member ? it.member : it.m ? it.m : it;
+    return m && m.name ? String(m.name).toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+  };
+  var mixList = function (list) {
+    if (!list || list.length < 3 && !list.some(function (x) { return ownerOf(x) === OWNER_NAME; })) return list;
+    var shName = sharer ? ownerOf(sharer) : '';
+    var top = [], rest = [], mine = [];
+    list.forEach(function (x) { var o = ownerOf(x); if (shName && o === shName) top.push(x); else if (o === OWNER_NAME) mine.push(x); else rest.push(x); });
+    var out = [], last = top.length ? shName : '';
+    while (rest.length) {
+      var i = 0;
+      while (i < rest.length && ownerOf(rest[i]) && ownerOf(rest[i]) === last) i++;
+      if (i >= rest.length) i = 0;
+      var it = rest.splice(i, 1)[0];
+      out.push(it); last = ownerOf(it);
+    }
+    return top.concat(out, mine);
+  };
   var renderGrid = function () {
     grid.innerHTML = '';
     var items = [], make;
@@ -2732,6 +2754,7 @@
         return matches([it.rec.name, it.rec.about, it.rec.why, it.rec.category, it.member.name, it.member.business]);
       });
     }
+    items = mixList(items);
     renderCalendar();
     $('addPromo').hidden = !(state.tab === 'promo' || state.tab === 'calendar');
     var isCal = state.tab === 'calendar';
@@ -2775,7 +2798,7 @@
         hd.appendChild(el('span', 'grid-sec-n', pSec[k].length + (pSec[k].length === 1 ? ' listing' : ' listings')));
         if (k === 'Trainings') { var ta = el('a', 'intro-link grid-sec-link', 'See all trainings \u2192'); ta.href = '#training'; hd.appendChild(ta); }
         grid.appendChild(hd);
-        pSec[k].forEach(function (it) { grid.appendChild(make(it)); });
+        mixList(pSec[k]).forEach(function (it) { grid.appendChild(make(it)); });
       });
       return;
     }
@@ -2801,7 +2824,7 @@
       hd.appendChild(el('h3', 'group-title', k));
       hd.appendChild(el('span', 'grid-sec-n', bySec[k].length + (bySec[k].length === 1 ? ' listing' : ' listings')));
       grid.appendChild(hd);
-      bySec[k].forEach(function (it) { grid.appendChild(make(it)); });
+      mixList(bySec[k]).forEach(function (it) { grid.appendChild(make(it)); });
     });
   };
 
