@@ -1085,6 +1085,17 @@
   .sharer-explore p { color: #f1e6ee; font-size: 16px; max-width: 560px; margin: 0; }
   .sharer-explore .btn { color: #f7eef4; border-color: rgba(232, 196, 122, 0.6); }
   #spotlight.at-top { margin: 4px 0 30px; }
+  /* Bigger cards on Home: fewer per row so each one breathes */
+  @media (min-width: 761px) {
+    .cat-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+    .cat-tile .cname { font-size: 19px; }
+    .feat-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; overflow: visible; }
+    .feat-row .fm-pic { width: 96px; height: 96px; margin-top: -48px; }
+    .feat-row .fm-name { font-size: 27px; }
+    .feat-row .fm-who { font-size: 16px; }
+    .feat-row .feat-mini { padding-bottom: 20px; }
+    .ev-row { gap: 18px; }
+  }
 </style>
 </head>
 <body>
@@ -1957,6 +1968,8 @@
     c.appendChild(top);
     if (f.about) c.appendChild(el('p', 'offer', f.about));
     if (f.why) c.appendChild(whyBox(['Why I love it'], f.why));
+    var fib = insideBox(insideOf(f)); if (fib) c.appendChild(fib);
+    var fref = refBy(f.link); if (fref) c.appendChild(refPill(fref));
     var tags = el('div', 'tags');
     var fd = parseDays(f.promoDays);
     if (fd.length) c.appendChild(el('p', 'days', 'Promo days: ' + (fd.length === 7 ? 'every day' : fd.join(', ')) + (f.schedule ? '. ' + f.schedule : '')));
@@ -2097,6 +2110,7 @@
     addThumb(c, r.image, 'recommended', r.name);
     c.appendChild(el('h3', '', r.name));
     if (r.about) c.appendChild(el('p', 'offer', r.about));
+    var rib = insideBox(insideOf(r)); if (rib) c.appendChild(rib);
     var rd = parseDays(r.promoDays);
     if (rd.length) c.appendChild(el('p', 'days', 'Promo days: ' + (rd.length === 7 ? 'every day' : rd.join(', '))));
     if (levelsOf(r).length) c.appendChild(levelsTag(levelsOf(r)));
@@ -3278,7 +3292,7 @@
   $('evLoc').addEventListener('change', function () { evState.loc = this.value; saveEvState(); renderEvents(); });
   var weekCols = function (box) {
     var w = box.clientWidth || (box.parentNode && box.parentNode.clientWidth) || window.innerWidth;
-    var min = w < 520 ? 150 : 210, gap = 14;
+    var min = w < 520 ? 150 : 300, gap = 18;
     return Math.max(1, Math.floor((w + gap) / (min + gap)));
   };
   var lastWeekCols = 0;
