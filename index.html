@@ -1077,6 +1077,14 @@
   .room-comm h4, .room-offer h4 { color: #2a1028; }
   .room-who p { color: #3a1a38; font-style: italic; font-size: 25px; line-height: 1.4; font-weight: 500; }
   @media (max-width: 760px) { .room-who p { font-size: 21px; } }
+  /* Top of Home: her page or the Spotlight comes first */
+  #sharerRow { margin-top: 0; }
+  .sharer-head .sharer-av { width: 104px; height: 104px; margin: 0 auto 12px; font-size: 32px; box-shadow: 0 0 0 4px rgba(232, 196, 122, 0.55), 0 14px 34px rgba(0, 0, 0, 0.35); }
+  .sharer-head h2.section { font-size: clamp(34px, 5vw, 46px); }
+  .sharer-explore { text-align: center; margin-top: 26px; padding-top: 22px; border-top: 1px solid rgba(232, 196, 122, 0.3); display: grid; gap: 12px; justify-items: center; }
+  .sharer-explore p { color: #f1e6ee; font-size: 16px; max-width: 560px; margin: 0; }
+  .sharer-explore .btn { color: #f7eef4; border-color: rgba(232, 196, 122, 0.6); }
+  #spotlight.at-top { margin: 4px 0 30px; }
 </style>
 </head>
 <body>
@@ -1143,7 +1151,10 @@
       </header>
 
       <section id="homeView" aria-labelledby="homeTitle" hidden>
-        <div class="home-search" role="search">
+        <!-- First thing you see: the member who shared her link, or this week's Spotlight -->
+        <div id="sharerRow" hidden></div>
+        <div id="spotlight" hidden></div>
+        <div class="home-search" id="homeSearch" role="search">
           <div class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <label for="hq" class="sr-only">What do you need?</label>
@@ -1156,8 +1167,7 @@
         <div class="who-box">Every business here is part of <b>She Promotes&trade;</b>, a community where women in business support, promote and buy from each other.
           <div class="who-btns"><a class="btn btn-primary" id="whoJoin" href="#" target="_blank" rel="noopener">Join She Promotes&trade; free</a><a class="btn btn-ghost" href="#listed">Own a business? Get listed</a></div>
         </div>
-        <div id="sharerRow" hidden></div>
-        <div id="spotlight" hidden></div>
+        <div id="spotSlot"></div>
         <div id="featRow" hidden></div>
         <div id="weekRow" hidden></div>
         <div id="homeMain">
@@ -1174,7 +1184,7 @@
         <div class="share-wrap">
           <div class="eyebrow orn">For She Promotes&trade; members</div>
           <h2 class="section lounge-title" id="shareTitle">Directory Referral Program</h2>
-          <p class="section-sub share-sub">Share the Directory with your people. When someone joins She Promotes&trade; or upgrades through your link, you earn through the She Promotes affiliate program on Skool. It&rsquo;s the same Directory everyone sees, just with your link on the join buttons.</p>
+          <p class="section-sub share-sub">Share the Directory with your people. When someone joins She Promotes&trade; or upgrades through your link, you earn through the She Promotes affiliate program on Skool. If you&rsquo;re listed, your link opens with your own page at the top: your offers and communities first, then the whole Directory.</p>
           <div class="share-card">
             <ol class="share-steps">
               <li>In Skool, tap your profile picture, then <b>Settings</b>, then <b>Affiliates</b>. Copy your <b>affiliate link</b> for She Promotes&trade;.</li>
@@ -1185,9 +1195,9 @@
             <input class="share-in" type="text" id="shAff" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://www.skool.com/she-promotes/about?ref=...">
             <label class="share-lbl" for="shMe">Are you listed in the Directory? <span class="opt">(optional)</span></label>
             <select class="share-in" id="shMe"><option value="">I&rsquo;m not listed yet</option></select>
-            <p class="share-help">Pick your listing and it shows up first for everyone who opens your link.</p>
+            <p class="share-help">Pick your listing and your link opens with your page at the top, so people see your offers and communities first. Not listed yet? Premium and VIP members get listed, so their link opens to their own page.</p>
             <label class="share-lbl" for="shName">Your name <span class="opt">(optional)</span></label>
-            <input class="share-in" type="text" id="shName" maxlength="40" placeholder="Jeni Gee">
+            <input class="share-in" type="text" id="shName" maxlength="40" placeholder="Your name">
             <p class="share-help">People who open your link see &ldquo;Shared with you by&rdquo; your name at the top.</p>
             <button class="btn btn-primary" type="button" id="shMake">Make my link</button>
             <p class="share-err" id="shErr" role="alert" hidden></p>
@@ -1401,6 +1411,10 @@
   /* Members share the Directory with their She Promotes affiliate code: ?ref=CODE&from=Name
      Her code rides on every She Promotes join and upgrade button, and is remembered for 60 days. */
   var REF = '', REF_FROM = '', REF_ME = '';
+  /* Her page shows at the top for the visit that came through her link (and the rest of that visit).
+     Her code still gets credit on join buttons for 60 days. */
+  var REF_FRESH = false;
+  try { REF_FRESH = sessionStorage.getItem('spSharerOn') === '1'; } catch (e) { /* fine */ }
   try {
     var qp = new URLSearchParams(location.search);
     var qRef = String(qp.get('ref') || '').trim().toLowerCase();
@@ -1409,7 +1423,8 @@
       try { localStorage.removeItem('shePromotesRef'); localStorage.removeItem('shePromotesShareLink'); } catch (e) { /* fine */ }
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* fine */ }
     } else if (/^[a-f0-9]{32}$/.test(qRef)) {
-      REF = qRef;
+      REF = qRef; REF_FRESH = true;
+      try { sessionStorage.setItem('spSharerOn', '1'); } catch (e) { /* fine */ }
       REF_FROM = String(qp.get('from') || '').replace(/[<>"&]/g, '').trim().slice(0, 40);
       REF_ME = String(qp.get('me') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
       try { localStorage.setItem('shePromotesRef', JSON.stringify({ ref: REF, from: REF_FROM, me: REF_ME, t: Date.now() })); } catch (e) { /* fine */ }
@@ -1789,7 +1804,7 @@
   var build = function () {
     var members = daily(dedupeMembers(data.members || []), function (m) { return m.id || m.name; });
     sharer = null;
-    if (REF_ME) members.forEach(function (m) { if (!sharer && String(m.id) === REF_ME) sharer = m; });
+    if (REF_ME && REF_FRESH) members.forEach(function (m) { if (!sharer && String(m.id) === REF_ME) sharer = m; });
     /* her signature offer plus up to 2 more, each with its own card */
     var seenO = {}, perO = [];
     members.forEach(function (m) {
@@ -3814,6 +3829,7 @@
     box.hidden = !mine.length;
     if (box.hidden) return;
     var head = el('div', 'sharer-head');
+    var sav = avatar(sharer.photo, sharer.name); sav.classList.add('sharer-av'); head.appendChild(sav);
     head.appendChild(el('span', 'eyebrow', '\uD83D\uDC9C Shared with you by'));
     head.appendChild(el('h2', 'section', sharer.name));
     if (sharer.business) head.appendChild(el('p', 'section-sub', sharer.business));
@@ -3829,6 +3845,18 @@
       fa.appendChild(fl); wrap.appendChild(fa);
     }
     box.appendChild(wrap);
+    /* then the rest of the Directory */
+    var ex = el('div', 'sharer-explore');
+    ex.appendChild(el('p', '', 'Every business in the Directory is a woman in She Promotes\u2122. Search for what you need, or browse by category.'));
+    var eb = el('button', 'btn btn-ghost', 'Explore the whole Directory \u2193'); eb.type = 'button';
+    eb.addEventListener('click', function () {
+      var t = $('homeSearch'), tb = document.querySelector('.topbar');
+      var y = t.getBoundingClientRect().top + window.pageYOffset - ((tb && tb.offsetParent !== null && tb.offsetHeight) || 0) - 12;
+      try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+    });
+    ex.appendChild(eb);
+    box.appendChild(ex);
+    $('sharedBy').hidden = true;
   };
   var renderDoors = function () {
     var box = $('doors');
@@ -3867,6 +3895,11 @@
     renderHomeSearch();
     $('jumpRow').hidden = true;
     renderSpotlight();
+    /* her page takes the top spot when someone came through her link; otherwise the Spotlight does */
+    var sp = $('spotlight'), hv = $('homeView');
+    if (!$('sharerRow').hidden) hv.insertBefore(sp, $('spotSlot'));
+    else hv.insertBefore(sp, $('homeSearch'));
+    sp.classList.toggle('at-top', $('sharerRow').hidden);
     renderFeatRow();
     renderWeekRow();
     setTimeout(updateCue, 50);
@@ -4100,7 +4133,7 @@
   };
   $('shCopyLink').addEventListener('click', function () { copyField('shLink', 'shCopyLink'); });
   if (SHARE_ON) $('sideShare').hidden = false;
-  if (REF && REF_FROM) { $('sharedBy').textContent = '\uD83D\uDC9C Shared with you by ' + REF_FROM; $('sharedBy').hidden = false; }
+  if (REF && REF_FROM && $('sharerRow').hidden) { $('sharedBy').textContent = '\uD83D\uDC9C Shared with you by ' + REF_FROM; $('sharedBy').hidden = false; }
 
   var setSection = function (t, fromHash, quiet) {
     if (!chipSets[t]) t = 'home';
