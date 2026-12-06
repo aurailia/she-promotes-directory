@@ -1096,6 +1096,8 @@
     .feat-row .feat-mini { padding-bottom: 20px; }
     .ev-row { gap: 18px; }
   }
+  .price-note { margin: -4px 0 16px; font-size: 14.5px; color: #e6d3df; font-style: italic; }
+  .price-note.in-det { margin: 18px 0 0; color: #6d3a5f; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -1366,6 +1368,7 @@
           <div class="chips" id="chips" role="group" aria-label="Filter"></div>
         </div>
         <p class="result-count" id="resultCount" aria-live="polite"></p>
+        <p class="price-note">&#128161; Prices are set by each business owner and can change. Check their page for the latest before you join or buy.</p>
         <div class="grid" id="grid"></div>
         <div class="add-promo" id="addPromo" hidden>
           <div>
@@ -1425,6 +1428,9 @@
   /* Her page shows at the top for the visit that came through her link (and the rest of that visit).
      Her code still gets credit on join buttons for 60 days. */
   var REF_FRESH = false;
+  /* #member/mary-park opens the Directory with that member's page at the top, so you can link straight to her */
+  var VIEW_SLUG = (function () { var mh = /^#member\/([a-z0-9-]+)/i.exec(location.hash || ''); return mh ? mh[1].toLowerCase() : ''; })();
+  var SHARER_VIEW = false;
   try { REF_FRESH = sessionStorage.getItem('spSharerOn') === '1'; } catch (e) { /* fine */ }
   try {
     var qp = new URLSearchParams(location.search);
@@ -1816,7 +1822,9 @@
   var build = function () {
     var members = daily(dedupeMembers(data.members || []), function (m) { return m.id || m.name; });
     sharer = null;
-    if (REF_ME && REF_FRESH) members.forEach(function (m) { if (!sharer && String(m.id) === REF_ME) sharer = m; });
+    SHARER_VIEW = false;
+    if (VIEW_SLUG) members.forEach(function (m) { if (!sharer && slug(m.name || '') === VIEW_SLUG) { sharer = m; SHARER_VIEW = true; } });
+    if (!sharer && REF_ME && REF_FRESH) members.forEach(function (m) { if (!sharer && String(m.id) === REF_ME) sharer = m; });
     /* her signature offer plus up to 2 more, each with its own card */
     var seenO = {}, perO = [];
     members.forEach(function (m) {
@@ -2157,6 +2165,10 @@
       var media = el('div', 'det-media'), info = el('div', 'det-info');
       Array.prototype.slice.call(full.childNodes).forEach(function (n) { (n === th ? media : info).appendChild(n); });
       full.appendChild(media); full.appendChild(info); full.classList.add('split');
+    }
+    if (full.querySelector('.price-tag, .lvs, .levels')) {
+      var pn = el('p', 'price-note in-det', '\uD83D\uDCA1 Prices are set by each business owner and can change. Check their page for the latest before you join or buy.');
+      (full.querySelector('.det-info') || full).appendChild(pn);
     }
     body.appendChild(full);
     if (!full.querySelector('#dlgName')) { var h = full.querySelector('h3, .name'); if (h) h.id = 'dlgName'; }
@@ -3875,7 +3887,7 @@
     if (box.hidden) return;
     var head = el('div', 'sharer-head');
     var sav = avatar(sharer.photo, sharer.name); sav.classList.add('sharer-av'); head.appendChild(sav);
-    head.appendChild(el('span', 'eyebrow', '\uD83D\uDC9C Shared with you by'));
+    head.appendChild(el('span', 'eyebrow', SHARER_VIEW ? '\u2728 In the She Promotes\u2122 Directory' : '\uD83D\uDC9C Shared with you by'));
     head.appendChild(el('h2', 'section', sharer.name));
     if (sharer.business) head.appendChild(el('p', 'section-sub', sharer.business));
     box.appendChild(head);
@@ -4504,6 +4516,7 @@
     }, 600);
   };
   window.addEventListener('hashchange', function () {
+    if (/^#member\//i.test(location.hash || '')) { location.reload(); return; }
     var h = (location.hash || '').replace('#', '').toLowerCase().replace(/^featured(\/|$)/, 'vip$1');
     var rv = /^vip\//.test(h) ? openRoomBySlug(h.slice(4)) : null;
     if (rv) { setSection('vip', true, true); openRoom(rv, true); return; }
