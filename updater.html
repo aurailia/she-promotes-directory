@@ -196,6 +196,8 @@
   .st-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold, #e8c47a); }
   .st-table th:first-child, .st-table td.nm { text-align: left; }
   .st-table td.zero { opacity: 0.4; }
+  a.nm-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(232, 196, 122, 0.6); text-underline-offset: 3px; }
+  a.nm-link:hover { color: #f3d89b; }
   .sub.sent { color: #f3d89b; font-size: 13px; margin-top: 2px; }
 </style>
 </head>
@@ -1427,7 +1429,7 @@
       var top = el('div', 'item-top');
       top.appendChild(thumb(f.image, f.name));
       var t = el('div', 'grow');
-      t.appendChild(el('div', 'nm', f.name));
+      t.appendChild(nameLink(f.name, f.link));
       t.appendChild(el('div', 'sub', [f.type === 'refprog' ? 'Referral program \u00B7 ' + (f.refkind === 'offer' ? 'Offer' : 'Community') + (f.refrate ? ' \u00B7 ' + f.refrate : '') : '', f.by ? 'Recommended by ' + f.by : '', f.type === 'refprog' ? '' : f.type === 'tool' ? 'Tool \u00B7 ' + ({ skool: 'Grow Your Skool Community', business: 'Grow Your Business', both: 'Skool and Business' }[f.helps] || 'Grow Your Skool Community') : f.platform, f.access, f.video ? 'Demo video' : '', f.affiliate ? 'Affiliate link' : '', (f.promoDays || []).length ? 'Promo ' + f.promoDays.join(', ') : ''].filter(Boolean).join(' · ')));
       top.appendChild(t);
       it.appendChild(top);
@@ -1885,6 +1887,13 @@
 
   /* ---------- Output ---------- */
   /* ---------- What's inside: your lines for each community, by link ---------- */
+  /* a community's name you can tap to open its page in a new tab */
+  var nameLink = function (name, link) {
+    var u = String(link || '');
+    if (!/^https?:\/\//i.test(u)) return el('div', 'nm', name);
+    var a = el('a', 'nm nm-link', name + ' \u2197'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
+    var d = el('div', ''); d.appendChild(a); return d;
+  };
   var insides = {}, levelsBy = {}, refsBy = {};
   var cleanRefs = function () { var o = {}; Object.keys(refsBy).forEach(function (k) { var r = refsBy[k] || {}; var rate = String(r.rate || '').trim().slice(0, 60), how = String(r.how || '').trim().slice(0, 240); if (k && (rate || how)) o[k] = { rate: rate, how: how }; }); return o; };
   var cleanLevels = function () { var o = {}; Object.keys(levelsBy).forEach(function (k) { var l = (levelsBy[k] || []).filter(function (x) { return x && (x.name || x.price); }); if (k && l.length) o[k] = l.slice(0, 4); }); return o; };
@@ -1910,7 +1919,7 @@
       [c].forEach(function (c) {
         var k = inKey(c.link); if (!k || seen[k]) return; seen[k] = true;
         var it = el('div', 'item');
-        it.appendChild(el('div', 'nm', c.name));
+        it.appendChild(nameLink(c.name, c.link));
         var hers = Array.isArray(c.inside) && c.inside.length;
         it.appendChild(el('div', 'sub', m.name + (hers ? ' \u00b7 She filled hers in on the form, so hers shows' : '')));
         var ta = el('textarea', ''); ta.rows = 5; ta.style.width = '100%'; ta.style.marginTop = '8px';
