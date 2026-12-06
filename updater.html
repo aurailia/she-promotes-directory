@@ -382,8 +382,10 @@
 
   <!-- WHAT'S INSIDE -->
   <section class="panel" data-sec="insides" id="insidePanel">
-    <h2>&#10022; What&rsquo;s inside and membership levels</h2>
+    <h2>&#10022; What&rsquo;s inside, levels and referrals</h2>
     <p class="help">For each community: what people get inside (one thing per line) and its membership levels (one per line, like <b>Premium | $11/month or $111/year</b>). If a member fills hers in on the form, hers shows instead. Download your directory.json when you&rsquo;re done.</p>
+    <p class="help">Referral program: if a community pays members for bringing people in, add what they earn and how to get the link. It shows as &ldquo;&#128176; Referral program&rdquo; on the card and on the Want to make extra money? page. This works for your promo communities too.</p>
+    <div class="row"><input type="search" id="inFind" placeholder="Find a community" style="flex:1;min-width:200px"></div>
     <div class="status" id="inStatus" aria-live="polite"></div>
     <div class="list" id="inList"></div>
   </section>
@@ -1883,22 +1885,29 @@
 
   /* ---------- Output ---------- */
   /* ---------- What's inside: your lines for each community, by link ---------- */
-  var insides = {}, levelsBy = {};
+  var insides = {}, levelsBy = {}, refsBy = {};
+  var cleanRefs = function () { var o = {}; Object.keys(refsBy).forEach(function (k) { var r = refsBy[k] || {}; var rate = String(r.rate || '').trim().slice(0, 60), how = String(r.how || '').trim().slice(0, 240); if (k && (rate || how)) o[k] = { rate: rate, how: how }; }); return o; };
   var cleanLevels = function () { var o = {}; Object.keys(levelsBy).forEach(function (k) { var l = (levelsBy[k] || []).filter(function (x) { return x && (x.name || x.price); }); if (k && l.length) o[k] = l.slice(0, 4); }); return o; };
   var lvToText = function (l) { return (l || []).map(function (x) { return (x.name || '') + (x.price ? ' | ' + x.price : ''); }).join('\n'); };
   var textToLv = function (t) { return String(t || '').split(/\n+/).map(function (x) { var p = x.split('|'); return { name: (p[0] || '').trim(), price: p.slice(1).join('|').trim() }; }).filter(function (x) { return x.name || x.price; }).slice(0, 4); };
   var inKey = function (u) { return String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0].replace(/\/+$/, '').replace(/\/about$/, ''); };
   var cleanInsides = function () { var o = {}; Object.keys(insides).forEach(function (k) { var l = (insides[k] || []).filter(Boolean); if (k && l.length) o[k] = l.slice(0, 12); }); return o; };
-  var saveInsides = function () { saved.insidesDraft = { insides: insides, levels: levelsBy, savedAt: Date.now() }; persist(); };
+  var saveInsides = function () { saved.insidesDraft = { insides: insides, levels: levelsBy, refs: refsBy, savedAt: Date.now() }; persist(); };
   var renderInsides = function () {
+    var fi = $('inFind'); if (fi && !fi._on) { fi._on = true; fi.addEventListener('input', function () { renderInsides(); }); }
     var list = $('inList'); if (!list) return;
     list.innerHTML = '';
-    var seen = {};
+    var seen = {}, all = [];
     current.members.forEach(function (m) {
-      var cs = [];
-      if (m.community && m.community.name && m.community.link) cs.push(m.community);
-      (m.recommends || []).forEach(function (r) { if (r && r.own && r.name && r.link) cs.push(r); });
-      cs.forEach(function (c) {
+      if (m.community && m.community.name && m.community.link) all.push({ c: m.community, who: m.name });
+      (m.recommends || []).forEach(function (r) { if (r && r.own && r.name && r.link) all.push({ c: r, who: m.name }); });
+    });
+    featured.forEach(function (f) { if (f && f.type !== 'refprog' && f.name && f.link) all.push({ c: f, who: 'Your promo community' }); });
+    var q = nameKey(($('inFind') || {}).value || '');
+    all.forEach(function (x) {
+      var c = x.c, m = { name: x.who };
+      if (q && nameKey(c.name + ' ' + x.who).indexOf(q) === -1) return;
+      [c].forEach(function (c) {
         var k = inKey(c.link); if (!k || seen[k]) return; seen[k] = true;
         var it = el('div', 'item');
         it.appendChild(el('div', 'nm', c.name));
@@ -1918,6 +1927,15 @@
         tl.value = lvToText(levelsBy[k]); tl.placeholder = 'Free | $0\nPremium | $11/month';
         tl.addEventListener('input', function () { levelsBy[k] = textToLv(tl.value); saveInsides(); $('inStatus').textContent = 'Saved here. Download your directory.json to make it live.'; });
         it.appendChild(tl);
+        var herRef = c.referral && (c.referral.rate || c.referral.how);
+        it.appendChild(el('div', 'sub', 'Referral program' + (herRef ? ' \u00b7 She added hers on the form, so hers shows' : ' \u00b7 leave empty if there isn\u2019t one')));
+        var rr = el('div', 'grid2'); rr.style.marginTop = '6px';
+        var r0 = refsBy[k] || {};
+        var ri = el('input', ''); ri.type = 'text'; ri.maxLength = 60; ri.placeholder = 'What members earn, like 50% commission'; ri.value = r0.rate || '';
+        var rh = el('input', ''); rh.type = 'text'; rh.maxLength = 240; rh.placeholder = 'How to get the link, like Join, then Settings, Affiliates'; rh.value = r0.how || '';
+        var rsave = function () { refsBy[k] = { rate: ri.value, how: rh.value }; saveInsides(); $('inStatus').textContent = 'Saved here. Download your directory.json to make it live.'; };
+        ri.addEventListener('input', rsave); rh.addEventListener('input', rsave);
+        rr.appendChild(ri); rr.appendChild(rh); it.appendChild(rr);
         list.appendChild(it);
       });
     });
@@ -2458,7 +2476,7 @@
       return o;
     });
     var sp = spotlight && spotlight.vip && vipOf(spotlight.vip) ? { vip: spotlight.vip, note: spotlight.note || '' } : null;
-    return { version: 1, updated: new Date().toISOString(), featured: featured, spotlight: sp, vips: vips, spotlightHistory: spotHistoryOut(), events: events, insides: cleanInsides(), levels: cleanLevels(), collabs: collabs.filter(function (c) { return !c.until || c.until >= todayKey(); }), sections: allSections(), placements: allPlacements(), members: members };
+    return { version: 1, updated: new Date().toISOString(), featured: featured, spotlight: sp, vips: vips, spotlightHistory: spotHistoryOut(), events: events, insides: cleanInsides(), levels: cleanLevels(), referrals: cleanRefs(), collabs: collabs.filter(function (c) { return !c.until || c.until >= todayKey(); }), sections: allSections(), placements: allPlacements(), members: members };
   };
   var renderStats = function () {
     var out = buildOutput();
@@ -2552,6 +2570,7 @@
     if (idr && idr.savedAt && fileTime > idr.savedAt) { idr = null; saved.insidesDraft = null; persist(); }
     insides = idr ? (idr.insides || {}) : (json.insides && typeof json.insides === 'object' ? JSON.parse(JSON.stringify(json.insides)) : {});
     levelsBy = idr && idr.levels ? idr.levels : (json.levels && typeof json.levels === 'object' && !Array.isArray(json.levels) ? JSON.parse(JSON.stringify(json.levels)) : {});
+    refsBy = idr && idr.refs ? idr.refs : (json.referrals && typeof json.referrals === 'object' && !Array.isArray(json.referrals) ? JSON.parse(JSON.stringify(json.referrals)) : {});
     renderInsides();
     renderFeatured(); renderStats(); renderSpotPicker();
     linkByName();
@@ -2752,7 +2771,7 @@
     { id: 'picks', label: 'Promo communities and tools' },
     { id: 'collabs', label: 'Collab Board' },
     { id: 'members', label: 'Members' },
-    { id: 'insides', label: 'What\u2019s inside and levels' },
+    { id: 'insides', label: 'What\u2019s inside, levels, referrals' },
     { id: 'stats', label: 'Directory stats' },
     { id: 'current', label: 'Your current Directory' }
   ];
@@ -2870,7 +2889,7 @@
       if (saved.vipDraft) { vips = saved.vipDraft.vips || []; spotlight = saved.vipDraft.spotlight || null; }
       if (saved.eventsDraft) events = saved.eventsDraft.events || [];
       if (saved.collabsDraft) collabs = saved.collabsDraft.collabs || [];
-      if (saved.insidesDraft) { insides = saved.insidesDraft.insides || {}; levelsBy = saved.insidesDraft.levels || levelsBy; }
+      if (saved.insidesDraft) { insides = saved.insidesDraft.insides || {}; levelsBy = saved.insidesDraft.levels || levelsBy; refsBy = saved.insidesDraft.refs || refsBy; }
       renderSpotPicker(); renderEvents(); renderCollabs(); renderInsides();
       $('loadStatus').className = 'note warn';
       $('loadStatus').textContent = 'I couldn’t load your current Directory automatically. Choose your directory.json file, or start fresh if this is your first time.';

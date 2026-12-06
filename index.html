@@ -45,7 +45,7 @@
   html { background: var(--plum-deep); }
   body { background: radial-gradient(ellipse 140% 1600px at 50% 0, var(--plum-soft) 0%, var(--plum) 40%, var(--plum-deep) 100%) no-repeat, var(--plum-deep); }
   a { color: inherit; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 72px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px 72px; }
 
   .hero { text-align: center; padding: 36px 0 18px; }
   #panel, #catView { padding-top: 28px; }
@@ -434,7 +434,7 @@
   .hq-block { margin-bottom: 26px; }
   .bestfor { font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .bestfor b { color: var(--gold-bright); font-weight: 600; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 18px; }
   .card {
     background: var(--card); border: 1px solid var(--card-border); border-radius: 20px;
     padding: 18px; display: flex; flex-direction: column; gap: 10px;
@@ -1632,6 +1632,7 @@
     return a;
   };
   var norm = function (s) { return String(s || '').toLowerCase(); };
+  var nameKey2 = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
   /* ---------- Smart search ----------
      People search the way they talk: "money mindset", "learning Claude", "hypnosis for money", "help with entities".
      Each topic lists the words people type (say) and the words we look for in a listing (find). */
@@ -2222,6 +2223,12 @@
     return box;
   };
   /* a small gold note on listings that pay a referral fee */
+  /* a community's referral program: hers from the form, or the one you added in the Updater */
+  var refBy = function (link, own) {
+    if (own && (own.rate || own.how)) return own;
+    var r = link && data && data.referrals ? data.referrals[linkKey(link)] : null;
+    return r && (r.rate || r.how) ? r : null;
+  };
   var refPill = function (r) {
     if (!r || !(r.rate || r.how)) return null;
     var p = el('p', 'ref-pill');
@@ -2258,7 +2265,7 @@
     c.appendChild(el('h3', '', cm.name));
     if (cm.about) c.appendChild(el('p', 'offer clamp2', cm.about));
     var cd = parseDays(cm.promoDays);
-    addAll(c, [metaLine(['Hosted by ' + m.name, cd.length ? daysShort(cd) : '']), refPill(cm.referral), memberTag(cm)]);
+    addAll(c, [metaLine(['Hosted by ' + m.name, cd.length ? daysShort(cd) : '']), refPill(refBy(cm.link, cm.referral)), memberTag(cm)]);
     var acts = el('div', 'actions');
     var lb = linkBtn('Join the community', cm.link, true);
     if (lb) acts.appendChild(lb);
@@ -2278,7 +2285,7 @@
     addThumb(c, r.image, 'recommended', r.name);
     c.appendChild(el('h3', '', r.name));
     if (r.about) c.appendChild(el('p', 'offer clamp2', r.about));
-    addAll(c, [metaLine([recCat(r.category), 'Recommended by ' + whoNames(item), r.affiliate ? 'Affiliate link' : '']), memberTag(r)]);
+    addAll(c, [metaLine([recCat(r.category), 'Recommended by ' + whoNames(item), r.affiliate ? 'Affiliate link' : '']), refPill(refBy(r.link)), memberTag(r)]);
     var acts = el('div', 'actions');
     var lb = linkBtn('Visit community', r.link, true);
     if (lb) acts.appendChild(lb);
@@ -2324,7 +2331,7 @@
     c.appendChild(top);
     if (f.about) c.appendChild(el('p', 'offer clamp2', f.about));
     var fd = parseDays(f.promoDays);
-    addAll(c, [metaLine([fd.length ? daysShort(fd) : '', f.affiliate ? 'Affiliate link' : '']), memberTag(f)]);
+    addAll(c, [metaLine([fd.length ? daysShort(fd) : '', f.affiliate ? 'Affiliate link' : '']), refPill(refBy(f.link)), memberTag(f)]);
     var acts = el('div', 'actions');
     var lb = linkBtn('Visit community', f.link, true);
     if (lb) acts.appendChild(lb);
@@ -3180,9 +3187,10 @@
       var r = m.offerReferral;
       if (r && (m.offerLink)) { var op = offerParts(m); add({ kind: 'offer', name: op.title || op.desc, about: op.title ? op.desc : '', link: m.offerLink, image: m.offerImage, rate: r.rate, how: r.how, member: m }); }
       (m.offers || []).forEach(function (o) { if (o && o.referral) add({ kind: 'offer', name: o.title || o.desc, about: o.title ? o.desc : '', link: o.link, image: o.image, rate: o.referral.rate, how: o.referral.how, member: m }); });
-      if (m.community && m.community.referral) add({ kind: 'community', name: m.community.name, about: m.community.about, link: m.community.link, image: m.community.image, rate: m.community.referral.rate, how: m.community.referral.how, member: m });
+      var mcr = m.community && refBy(m.community.link, m.community.referral); if (mcr) add({ kind: 'community', name: m.community.name, about: m.community.about, link: m.community.link, image: m.community.image, rate: mcr.rate, how: mcr.how, member: m });
       (m.recommends || []).forEach(function (c) { if (c && c.own && c.referral) add({ kind: 'community', name: c.name, about: c.about, link: c.link, image: c.image, rate: c.referral.rate, how: c.referral.how, member: m }); });
     });
+    (data.featured || []).forEach(function (f) { var fr = f && f.type !== 'refprog' && refBy(f.link); if (fr) add({ kind: 'community', name: f.name, about: f.about, link: f.link, image: f.image, rate: fr.rate, how: fr.how }); });
     (data.featured || []).forEach(function (f) { if (f && f.type === 'refprog') add({ kind: f.refkind === 'offer' ? 'offer' : 'community', name: f.name, about: f.about, link: f.link, image: f.image, rate: f.refrate, how: f.refhow, member: null }); });
     return out;
   };
@@ -3397,7 +3405,7 @@
       var body = el('div', 'door-body');
       var pic = el('div', 'door-pic'); pic.appendChild(avatar(R.photo, R.name)); body.appendChild(pic);
       body.appendChild(el('h3', '', R.name));
-      if (R.business) body.appendChild(el('div', 'door-biz', R.business));
+      if (R.business && nameKey2(R.business) !== nameKey2(R.name)) body.appendChild(el('div', 'door-biz', R.business));
       var line = R.v.headline || (R.communities[0] && R.communities[0].about) || '';
       if (line) body.appendChild(el('p', 'door-line clamp2', line));
       var go = el('button', 'btn btn-primary', 'Step inside →');
@@ -3478,7 +3486,7 @@
     var pic = el('div', 'room-pic'); pic.appendChild(avatar(R.photo, R.name)); intro.appendChild(pic);
     intro.appendChild(el('span', 'room-badge', 'Featured Business'));
     intro.appendChild(el('h2', 'grad', R.name));
-    if (R.business) intro.appendChild(el('div', 'room-biz', R.business));
+    if (R.business && nameKey2(R.business) !== nameKey2(R.name)) intro.appendChild(el('div', 'room-biz', R.business));
     if (R.headline) intro.appendChild(el('p', 'room-headline', R.headline));
     var cta = el('div', 'room-cta');
     var mainC = R.communities[0];
@@ -3839,7 +3847,7 @@
       var art = el('div', 'fm-art'); art.setAttribute('aria-hidden', 'true'); putImg(art, R.thumb, [R.bannerFallback]); b.appendChild(art);
       var pic = el('div', 'fm-pic'); pic.appendChild(avatar(R.photo, R.name)); b.appendChild(pic);
       b.appendChild(el('span', 'fm-name', R.business || R.name));
-      if (R.business) b.appendChild(el('span', 'fm-who', 'with ' + R.name));
+      if (R.business && nameKey2(R.business) !== nameKey2(R.name)) b.appendChild(el('span', 'fm-who', 'with ' + R.name));
       b.addEventListener('click', function () { setSection('vip', false, true); openRoom(v); });
       row.appendChild(b);
     });
