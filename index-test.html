@@ -1168,6 +1168,35 @@
   .theme-cream .main .door { background: linear-gradient(180deg, #4a1a47 0%, #2a1028 100%); }
   .theme-cream .main .door .btn-ghost, .theme-cream .main .door .door-go { color: #fbeff3; border-color: rgba(232,196,122,.65); background: transparent; }
   .theme-cream .main .door .room-pic, .theme-cream .main .door .door-pic { box-shadow: 0 0 0 6px #3a1238, 0 14px 30px rgba(0,0,0,.4); }
+  /* Copy link to her page */
+  .share-row { display: flex; justify-content: center; margin: 10px 0 6px; }
+  .btn.share-page { flex: 0 0 auto; font-size: 14.5px; padding: 9px 16px; border-style: dashed; }
+  .btn.share-page.in-det { margin-top: 14px; align-self: flex-start; }
+  .dialog .card.detail .btn.share-page { color: #5a2163; border-color: rgba(90, 33, 99, 0.45); background: #fff; }
+  #vipRoom .room-share { margin-top: 18px; }
+  /* communities on a Featured page: "What's inside" sits under the banner */
+  .room-comm .rc-left { display: flex; flex-direction: column; min-width: 0; }
+  .room-comms.many .room-comm .rc-left { flex: 0 0 42%; }
+  .room-comms.many .room-comm .rc-left .rc-art { flex: 0 0 auto; width: 100%; }
+  .room-comm .rc-inside { padding: 22px 28px 26px; display: flex; flex-direction: column; gap: 10px; }
+  .room-comm .rc-inside .room-list { margin: 0; }
+  @media (max-width: 760px) { .room-comms.many .room-comm .rc-left { flex: 0 0 auto; } .room-comm .rc-inside { padding: 18px 18px 4px; } }
+  .card.detail.split .det-media .inside-box { margin-top: 18px; }
+  .room-comms.many .room-comm .rc-body .btn { margin-top: 12px; }
+  .room-comms.many .room-comm { align-items: flex-start; }
+  /* banner and details side by side, "What's inside" across the bottom in two columns */
+  .room-comms.many .room-comm { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); align-items: start; }
+  .room-comms.many .room-comm .rc-left { grid-column: 1; }
+  .room-comms.many .room-comm .rc-body { grid-column: 2; }
+  .room-comms.many .room-comm .rc-inside { grid-column: 1 / -1; border-top: 1px solid rgba(198, 154, 62, 0.35); margin: 0 28px; padding: 20px 0 26px; }
+  .room-comms.many .room-comm .rc-inside .room-list { columns: 2; column-gap: 40px; }
+  .room-comms.many .room-comm .rc-inside .room-list li { break-inside: avoid; }
+  @media (max-width: 760px) {
+    .room-comms.many .room-comm { grid-template-columns: minmax(0, 1fr); }
+    .room-comms.many .room-comm .rc-left, .room-comms.many .room-comm .rc-body { grid-column: 1; }
+    .room-comms.many .room-comm .rc-inside { margin: 0 18px; }
+    .room-comms.many .room-comm .rc-inside .room-list { columns: 1; }
+  }
 </style>
 </head>
 <body>
@@ -2225,7 +2254,45 @@
   };
 
   /* ---------- Compact cards: teaser on the grid, everything in Details ---------- */
-  var openDetail = function (full, from) {
+  /* ---------- Share her page ----------
+     A link straight to her page in the Directory: her Featured page if she's VIP, otherwise her own page (#member/her-name). */
+  var pageUrl = function (m) {
+    m = m && (m._base || m); if (!m || !m.name) return '';
+    var base = location.origin + location.pathname.replace(/index(-test)?\.html$/i, '');
+    var fv = null; vipList().forEach(function (x) { if (!fv && norm(x.name) === norm(m.name)) fv = x; });
+    return base + (fv ? '#featured/' + roomSlug(fv) : '#member/' + slug(m.name));
+  };
+  var copyText = function (t, done) {
+    var ok = function () { done(true); };
+    try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(ok, function () { fallback(); }); return; } } catch (e) { /* fall back */ }
+    fallback();
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var r = false; try { r = document.execCommand('copy'); } catch (e) { r = false; }
+      document.body.removeChild(ta); done(r);
+    }
+  };
+  var shareBtn = function (m, cls) {
+    var url = pageUrl(m); if (!url) return null;
+    var first = String((m._base || m).name).split(/\s+/)[0];
+    var label = '\uD83D\uDD17 Copy link to ' + first + '\u2019s page';
+    var b = el('button', 'btn btn-ghost share-page' + (cls ? ' ' + cls : ''), label); b.type = 'button';
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      copyText(url, function (ok) {
+        b.textContent = ok ? 'Link copied \u2713 Paste it anywhere' : url;
+        setTimeout(function () { b.textContent = label; }, 2600);
+      });
+    });
+    return b;
+  };
+  var memberOfItem = function (it) {
+    if (!it) return null;
+    var m = it.k ? (it.k === 'o' || it.k === 'c' ? it.m : null) : it.f ? null : it.member ? it.member : it.m ? it.m : (it.name && it.id ? it : null);
+    return m && m.name ? (m._base || m) : null;
+  };
+  var openDetail = function (full, from, item) {
     lastFocus = from || null;
     var body = $('dlgBody');
     body.innerHTML = '';
@@ -2238,7 +2305,11 @@
       var media = el('div', 'det-media'), info = el('div', 'det-info');
       Array.prototype.slice.call(full.childNodes).forEach(function (n) { (n === th ? media : info).appendChild(n); });
       full.appendChild(media); full.appendChild(info); full.classList.add('split');
+      /* "What's inside" goes under the picture, so the right side stays short */
+      var ibx = info.querySelector('.inside-box'); if (ibx) media.appendChild(ibx);
     }
+    var sm = memberOfItem(item), sb = sm ? shareBtn(sm, 'in-det') : null;
+    if (sb) (full.querySelector('.det-info') || full).appendChild(sb);
     if (full.querySelector('.price-tag, .lvs, .levels')) {
       var pn = el('p', 'price-note in-det', '\uD83D\uDCA1 Prices are set by each business owner and can change. Check their page for the latest before you join or buy.');
       (full.querySelector('.det-info') || full).appendChild(pn);
@@ -2254,12 +2325,12 @@
   var detailsBtn = function (fullFn, item) {
     var b = el('button', 'btn btn-ghost', 'Details');
     b.type = 'button';
-    b.addEventListener('click', function () { openDetail(fullFn(item), b); });
+    b.addEventListener('click', function () { openDetail(fullFn(item), b, item); });
     return b;
   };
   var tapCard = function (card, fullFn, item) {
     card.classList.add('tap');
-    card.addEventListener('click', function (e) { if (e.target.closest('a, button')) return; openDetail(fullFn(item), card); });
+    card.addEventListener('click', function (e) { if (e.target.closest('a, button')) return; openDetail(fullFn(item), card, item); });
   };
   /* Her price, exactly as she wrote it. A bare number gets a $ in front. */
   var priceText = function (p) {
@@ -3606,6 +3677,7 @@
       }
       if (cta.childNodes.length) intro.appendChild(cta);
       box.appendChild(intro);
+      var rsb = shareBtn({ name: R.name }); if (rsb) { var rw = el('div', 'share-row room-share'); rw.appendChild(rsb); box.appendChild(rw); }
     } else {
       /* the gold wave along the bottom of her banner */
       var wave = document.createElement('div'); wave.className = 'lux-wave'; wave.setAttribute('aria-hidden', 'true');
@@ -3638,6 +3710,7 @@
       if (cta.childNodes.length) itx.appendChild(cta);
       intro.appendChild(itx);
       box.appendChild(intro);
+      var rsb = shareBtn({ name: R.name }); if (rsb) { var rw = el('div', 'share-row room-share'); rw.appendChild(rsb); box.appendChild(rw); }
 
       /* three doors: her offers, her community, how to connect */
       var doors = el('div', 'lux-doors');
@@ -3687,22 +3760,25 @@
         var cc = el('div', 'room-comm');
         var ca = el('div', 'rc-art'); ca.setAttribute('aria-hidden', 'true'); ca.setAttribute('data-mono', String(c.name || '').replace(/^[^A-Za-z0-9]+/, '').charAt(0).toUpperCase());
         putImg(ca, c.image, ['images/communities/' + slug(c.name) + '.jpg', 'images/recommended/' + slug(c.name) + '.jpg', 'images/promo/' + slug(c.name) + '.jpg']);
-        cc.appendChild(ca);
+        /* banner on the left with "What's inside" under it, everything else on the right */
+        var cl = el('div', 'rc-left'); cl.appendChild(ca); cc.appendChild(cl);
         var cb = el('div', 'rc-body');
         cb.appendChild(el('h4', '', c.name));
         if (c.about) cb.appendChild(el('p', '', c.about));
         var ins0 = insideOf(c), inside = Array.isArray(ins0) ? ins0 : String(ins0 || '').split(/\n+/);
         inside = inside.map(function (x) { return String(x).trim(); }).filter(Boolean);
+        var ib = R.communities.length > 1 ? el('div', 'rc-inside') : cb;
         if (inside.length) {
-          cb.appendChild(el('div', 'lbl2', 'What’s inside'));
+          ib.appendChild(el('div', 'lbl2', 'What’s inside'));
           /* if she starts a line with her own emoji, it takes the place of the gold star */
-          var ul = el('ul', 'room-list'); inside.forEach(function (x) { var em = x.match(/^((?:\p{Extended_Pictographic}|\p{Emoji_Presentation})[\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u); ul.appendChild(el('li', '', em ? x.slice(em[0].length) : x)); }); cb.appendChild(ul);
+          var ul = el('ul', 'room-list'); inside.forEach(function (x) { var em = x.match(/^((?:\p{Extended_Pictographic}|\p{Emoji_Presentation})[\uFE0F\u200D\p{Extended_Pictographic}]*)\s*/u); ul.appendChild(el('li', '', em ? x.slice(em[0].length) : x)); }); ib.appendChild(ul);
         }
         /* her membership levels and prices when she added them, otherwise free or paid */
         if (levelsOf(c).length) cb.appendChild(levelsTag(levelsOf(c), 'in-block'));
         else if (c.access) cb.appendChild(el('p', 'access', String(c.access).replace(/;/g, ' and ')));
         var j = linkBtn('Join ' + c.name, c.link, true); if (j) cb.appendChild(j);
         cc.appendChild(cb);
+        if (ib !== cb && ib.childNodes.length) cc.appendChild(ib);
         cwrap.appendChild(cc);
       });
     }
@@ -4011,6 +4087,7 @@
     var sav = avatar(sharer.photo, sharer.name); sav.classList.add('sharer-av'); head.appendChild(sav);
     head.appendChild(el('span', 'eyebrow', SHARER_VIEW ? '\u2728 In the She Promotes\u2122 Directory' : '\uD83D\uDC9C Shared with you by'));
     head.appendChild(el('h2', 'section', sharer.name));
+    if (SHARER_VIEW) { var ssb = shareBtn(sharer); if (ssb) { var sw = el('div', 'share-row'); sw.appendChild(ssb); head.appendChild(sw); } }
     if (sharer.business) head.appendChild(el('p', 'section-sub', sharer.business));
     box.appendChild(head);
     /* her whole profile, right here: no extra click */
@@ -4380,6 +4457,7 @@
     top.innerHTML = '';
     $('dialog').classList.add('wide'); $('dialog').classList.remove('det');
     buildProfile(m, top, vip);
+    var psb = shareBtn(m, 'in-prof'); if (psb) { var pw = el('div', 'share-row'); pw.appendChild(psb); top.insertBefore(pw, top.firstChild.nextSibling); }
     var nm = top.querySelector('.who-row .name'); if (nm) nm.id = 'dlgName';
     if (m && (m._base || m).id) track('profile', (m._base || m).id, 'Profile');
     overlay.classList.add('open');
