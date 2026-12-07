@@ -1098,6 +1098,55 @@
   }
   .price-note { margin: -4px 0 16px; font-size: 14.5px; color: #e6d3df; font-style: italic; }
   .price-note.in-det { margin: 18px 0 0; color: #6d3a5f; font-size: 14px; }
+
+  /* ---------- Featured Business pages: the luxe look (cream, teal and gold) ---------- */
+  #vipRoom.lux { --lux-cream: #fbf6ee; --lux-ink: #2a1028; --lux-teal: #0f5552; --lux-teal2: #0b3f3d; --lux-gold: #c69a3e;
+    background-color: var(--lux-cream);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23c69a3e' stroke-opacity='0.13' stroke-width='1'%3E%3Ccircle cx='80' cy='80' r='30'/%3E%3Ccircle cx='80' cy='50' r='30'/%3E%3Ccircle cx='80' cy='110' r='30'/%3E%3Ccircle cx='54' cy='65' r='30'/%3E%3Ccircle cx='106' cy='65' r='30'/%3E%3Ccircle cx='54' cy='95' r='30'/%3E%3Ccircle cx='106' cy='95' r='30'/%3E%3C/g%3E%3C/svg%3E");
+    border-radius: 30px; padding: 18px 18px 56px; color: var(--lux-ink); box-shadow: 0 30px 80px rgba(0,0,0,.35); border: 1px solid rgba(198,154,62,.55); }
+  #vipRoom.lux .room-back { color: var(--lux-teal); }
+  #vipRoom.lux .room-hero { border-radius: 22px 22px 0 0; box-shadow: none; overflow: hidden; }
+  #vipRoom.lux .room-hero::after { background: none; }
+  #vipRoom.lux .room-hero::before { inset: 0; border: 0; border-radius: 22px 22px 0 0; box-shadow: inset 0 0 0 1px rgba(198,154,62,.5); }
+  #vipRoom.lux .lux-wave { position: absolute; left: -1px; right: -1px; bottom: -1px; height: 22%; min-height: 44px; z-index: 2; pointer-events: none; }
+  #vipRoom.lux .lux-wave svg { width: 100%; height: 100%; display: block; }
+  #vipRoom.lux .room-intro { display: grid; grid-template-columns: 210px 1fr; gap: 34px; align-items: start; text-align: left; max-width: 1000px; margin: -96px auto 0; padding: 0 20px; }
+  #vipRoom.lux .room-pic { width: 210px; height: 210px; padding: 6px; background: linear-gradient(135deg, #f3d89b, #b8862f 45%, #f7e5b8 70%, #c69a3e); box-shadow: 0 0 0 6px var(--lux-cream), 0 18px 40px rgba(42,16,40,.3); margin: 0; }
+  #vipRoom.lux .lux-text { padding-top: 104px; }
+  #vipRoom.lux .room-badge { margin-top: 0; color: var(--lux-ink); background: linear-gradient(135deg, #f7e5b8, #e8c47a); border: 1px solid #c69a3e; padding: 8px 18px; letter-spacing: .22em; box-shadow: 0 6px 16px rgba(198,154,62,.25); }
+  #vipRoom.lux .room-intro h2 { color: var(--lux-ink); background: none; -webkit-text-fill-color: currentColor; font-size: 62px; margin: 14px 0 0; }
+  #vipRoom.lux .room-biz { color: #5a3a24; font-size: 30px; margin-top: 2px; }
+  #vipRoom.lux .room-headline { color: #3a2533; margin: 12px 0 0; font-size: 18.5px; max-width: 680px; }
+  #vipRoom.lux .room-cta { justify-content: flex-start; gap: 14px; margin-top: 24px; }
+  #vipRoom.lux .room-cta .btn-primary { background: linear-gradient(135deg, #136a66, var(--lux-teal2)); color: #fff; border: 1px solid #c69a3e; box-shadow: 0 10px 24px rgba(11,63,61,.3); }
+  #vipRoom.lux .room-cta .btn-ghost { background: #fffaf2; color: var(--lux-ink); border: 1.5px solid #c69a3e; }
+  #vipRoom.lux .lux-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; max-width: 1060px; margin: 46px auto 0; padding: 0 10px; }
+  #vipRoom.lux .lux-door { position: relative; height: 170px; border-radius: 20px; overflow: hidden; border: 1.5px solid rgba(198,154,62,.75); padding: 0; cursor: pointer; background: #f3e6d2; box-shadow: 0 14px 30px rgba(42,16,40,.18); text-align: right; transition: transform .2s ease, box-shadow .2s ease; }
+  #vipRoom.lux .lux-door:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(42,16,40,.25); }
+  #vipRoom.lux .ld-art, #vipRoom.lux .ld-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+  #vipRoom.lux .ld-art { right: 42%; width: auto; }
+  #vipRoom.lux .lux-door::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(251,246,238,0) 8%, rgba(251,246,238,.6) 34%, rgba(251,246,238,.97) 56%); }
+  #vipRoom.lux .ld-label { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); z-index: 1; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1.02; color: var(--lux-ink); }
+  #vipRoom.lux .ld-label b { font-style: normal; font-family: Inter, sans-serif; font-size: 22px; color: var(--lux-ink); }
+  #vipRoom.lux .room-sec { max-width: 1060px; margin-left: auto; margin-right: auto; padding: 0 10px; }
+  #vipRoom.lux .room-sec .eyebrow { color: #9a6f22; }
+  #vipRoom.lux .room-sec .eyebrow::before { background: #c69a3e; }
+  #vipRoom.lux .room-sec h3.rh, #vipRoom.lux h3.rh.grad { color: var(--lux-ink); background: none; -webkit-text-fill-color: currentColor; }
+  #vipRoom.lux .room-story p { color: #3a2533; }
+  #vipRoom.lux .room-links .btn, #vipRoom.lux .room-end .btn-ghost { background: #fffaf2; color: var(--lux-ink); border: 1.5px solid #c69a3e; }
+  #vipRoom.lux .room-end h3.rh, #vipRoom.lux .room-end p { color: var(--lux-ink); -webkit-text-fill-color: currentColor; }
+  #vipRoom.lux .btn-primary:not(.room-cta .btn) { background: linear-gradient(135deg, #136a66, var(--lux-teal2)); color: #fff; border: 1px solid #c69a3e; }
+  @media (max-width: 760px) {
+    #vipRoom.lux { padding: 10px 10px 40px; border-radius: 22px; }
+    #vipRoom.lux .room-intro { grid-template-columns: 1fr; text-align: center; margin-top: -70px; gap: 0; justify-items: center; }
+    #vipRoom.lux .room-pic { width: 140px; height: 140px; }
+    #vipRoom.lux .lux-text { padding-top: 18px; }
+    #vipRoom.lux .room-intro h2 { font-size: 44px; margin-left: auto; margin-right: auto; }
+    #vipRoom.lux .room-headline { margin-left: auto; margin-right: auto; }
+    #vipRoom.lux .room-cta { justify-content: center; }
+    #vipRoom.lux .lux-door { height: 130px; }
+    #vipRoom.lux .ld-label { font-size: 29px; }
+  }
 </style>
 </head>
 <body>
@@ -3495,6 +3544,7 @@
     var box = $('vipRoom');
     box.hidden = false;
     box.innerHTML = '';
+    box.classList.add('lux');
     $('topbarSec').textContent = R.name;
     if (!fromHash && canUseHash) { try { history.replaceState(null, '', '#featured/' + roomSlug(v)); } catch (e) { /* ignore */ } }
     var back = el('button', 'back room-back', '← All ' + VIP_NAME);
@@ -3507,30 +3557,51 @@
     var art = el('div', 'room-art'); art.setAttribute('aria-hidden', 'true');
     putImg(art, R.banner, [R.bannerFallback]);
     hero.appendChild(art);
+    /* the gold wave along the bottom of her banner */
+    var wave = document.createElement('div'); wave.className = 'lux-wave'; wave.setAttribute('aria-hidden', 'true');
+    wave.innerHTML = '<svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,70 C220,130 420,10 640,48 C860,86 1010,20 1200,40 L1200,120 L0,120 Z" fill="#fbf6ee"/><path d="M0,70 C220,130 420,10 640,48 C860,86 1010,20 1200,40" fill="none" stroke="url(#luxg)" stroke-width="5"/><defs><linearGradient id="luxg" x1="0" x2="1"><stop offset="0" stop-color="#b8862f"/><stop offset=".5" stop-color="#f3d89b"/><stop offset="1" stop-color="#b8862f"/></linearGradient></defs></svg>';
+    hero.appendChild(wave);
     box.appendChild(hero);
+    var go = function (id) { var t = $(id); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
     var intro = el('div', 'room-intro');
     var pic = el('div', 'room-pic'); pic.appendChild(avatar(R.photo, R.name)); intro.appendChild(pic);
-    intro.appendChild(el('span', 'room-badge', 'Featured Business'));
-    intro.appendChild(el('h2', 'grad', R.name));
-    if (R.business && nameKey2(R.business) !== nameKey2(R.name)) intro.appendChild(el('div', 'room-biz', R.business));
-    if (R.headline) intro.appendChild(el('p', 'room-headline', R.headline));
+    var itx = el('div', 'lux-text');
+    itx.appendChild(el('span', 'room-badge', '\u25C6 Featured Business'));
+    itx.appendChild(el('h2', 'grad', R.name));
+    if (R.business && nameKey2(R.business) !== nameKey2(R.name)) itx.appendChild(el('div', 'room-biz', R.business));
+    if (R.headline) itx.appendChild(el('p', 'room-headline', R.headline));
     var cta = el('div', 'room-cta');
     var mainC = R.communities[0];
+    if (R.offers.length) {
+      var so = el('button', 'btn btn-primary', (R.offers.length > 1 ? 'See my offers' : 'See my offer') + ' \u2192');
+      so.type = 'button';
+      so.addEventListener('click', function () { go('roomOffers'); });
+      cta.appendChild(so);
+    }
     var jb = null;
     if (R.communities.length > 1) {
       /* more than one community: take them to the section so they can see them all */
-      jb = el('button', 'btn btn-primary', 'See my communities'); jb.type = 'button';
-      jb.addEventListener('click', function () { var t = $('roomComm'); if (t) t.scrollIntoView({ block: 'start' }); });
-    } else if (mainC) jb = linkBtn('Join my community', mainC.link, true);
+      jb = el('button', 'btn btn-ghost', 'See my communities \u2661'); jb.type = 'button';
+      jb.addEventListener('click', function () { go('roomComm'); });
+    } else if (mainC) { jb = linkBtn('Join my community \u2661', mainC.link, true); if (jb) jb.className = jb.className.replace('btn-primary', 'btn-ghost'); }
     if (jb) cta.appendChild(jb);
-    if (R.offers.length) {
-      var so = el('button', 'btn ' + (jb ? 'btn-ghost' : 'btn-primary'), R.offers.length > 1 ? 'See my offers' : 'See my offer');
-      so.type = 'button';
-      so.addEventListener('click', function () { var t = $('roomOffers'); if (t) t.scrollIntoView({ block: 'start' }); });
-      cta.appendChild(so);
-    }
-    if (cta.childNodes.length) intro.appendChild(cta);
+    if (cta.childNodes.length) itx.appendChild(cta);
+    intro.appendChild(itx);
     box.appendChild(intro);
+
+    /* three doors: her offers, her community, how to connect */
+    var doors = el('div', 'lux-doors');
+    var door = function (label, img, id) {
+      var d = el('button', 'lux-door'); d.type = 'button';
+      var di = el('div', 'ld-art'); di.setAttribute('aria-hidden', 'true'); putImg(di, img, []); d.appendChild(di);
+      var dl = el('span', 'ld-label'); dl.innerHTML = label.replace(' ', '<br>') + ' <b aria-hidden="true">\u2192</b>'; d.appendChild(dl);
+      d.addEventListener('click', function () { go(id); });
+      doors.appendChild(d);
+    };
+    if (R.offers.length) door(R.offers.length > 1 ? 'My Offers' : 'My Offer', (R.offers[0] || {}).image || R.banner, 'roomOffers');
+    if (R.communities.length) door(R.communities.length > 1 ? 'My Communities' : 'My Community', mainC && mainC.image || R.banner, 'roomComm');
+    if (R.links.length) door('Connect With Me', R.photo || R.banner, 'roomConnect');
+    if (doors.childNodes.length > 1) box.appendChild(doors);
 
     /* Her welcome video */
     var vid = videoInfo(R.video);
@@ -3619,7 +3690,7 @@
 
     /* Find her everywhere */
     if (R.links.length) {
-      var ls = sec('', 'Stay in touch', 'How to connect with me');
+      var ls = sec('roomConnect', 'Stay in touch', 'How to connect with me');
       var lw = el('div', 'room-links');
       R.links.forEach(function (x) { var b = linkBtn(x[0], x[1], false); if (b) lw.appendChild(b); });
       ls.appendChild(lw);
