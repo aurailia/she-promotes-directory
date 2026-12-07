@@ -1099,35 +1099,42 @@
   .price-note { margin: -4px 0 16px; font-size: 14.5px; color: #e6d3df; font-style: italic; }
   .price-note.in-det { margin: 18px 0 0; color: #6d3a5f; font-size: 14px; }
 
-  /* ---------- Featured Business pages: the new design (being tried on index-test.html), in She Promotes plum and gold ---------- */
-  #vipRoom.lux { --lux-bg: #3a1239;
-    background-color: var(--lux-bg);
-    border-radius: 30px; padding: 18px 18px 56px; box-shadow: 0 30px 80px rgba(0,0,0,.4); border: 1px solid rgba(232,196,122,.5); }
-  #vipRoom.lux .room-hero { border-radius: 22px 22px 0 0; box-shadow: none; overflow: hidden; }
+  /* ---------- Featured Business pages, new design being tried on index-test.html: cream page, plum and gold ---------- */
+  #vipRoom.lux { --lux-cream: #fbf6ee; --lux-ink: #2a1028; --lux-teal: #5a2163; --lux-teal2: #2a1028;
+    background: var(--lux-cream); border-radius: 26px; padding: 0 0 56px; overflow: hidden; color: var(--lux-ink); box-shadow: 0 30px 80px rgba(0,0,0,.35); border: 1px solid rgba(198,154,62,.55); }
+  #vipRoom.lux .room-back { color: var(--lux-teal); margin: 16px 22px 12px; display: inline-flex; }
+  #vipRoom.lux .room-hero { max-width: none; margin: 0; }
+  #vipRoom.lux .room-hero { border-radius: 0; box-shadow: none; overflow: hidden; }
+  #vipRoom.lux .room-art { aspect-ratio: 3 / 1; height: auto; }
   #vipRoom.lux .room-hero::after { background: none; }
-  #vipRoom.lux .room-hero::before { inset: 0; border: 0; border-radius: 22px 22px 0 0; box-shadow: inset 0 0 0 1px rgba(232,196,122,.45); }
+  #vipRoom.lux .room-hero::before { display: none; }
   #vipRoom.lux .lux-wave { position: absolute; left: -1px; right: -1px; bottom: -1px; height: 22%; min-height: 44px; z-index: 2; pointer-events: none; }
   #vipRoom.lux .lux-wave svg { width: 100%; height: 100%; display: block; }
-  #vipRoom.lux .lux-wave path:first-child { fill: var(--lux-bg); }
   #vipRoom.lux .room-intro { display: grid; grid-template-columns: 210px 1fr; gap: 34px; align-items: start; text-align: left; max-width: 1000px; margin: -96px auto 0; padding: 0 20px; }
-  #vipRoom.lux .room-pic { width: 210px; height: 210px; padding: 6px; background: linear-gradient(135deg, #f3d89b, #b8862f 45%, #f7e5b8 70%, #c69a3e); box-shadow: 0 0 0 6px var(--lux-bg), 0 18px 40px rgba(0,0,0,.45); margin: 0; }
+  #vipRoom.lux .room-pic { width: 210px; height: 210px; padding: 6px; background: linear-gradient(135deg, #f3d89b, #b8862f 45%, #f7e5b8 70%, #c69a3e); box-shadow: 0 0 0 6px var(--lux-cream), 0 18px 40px rgba(0,0,0,.25); margin: 0; }
   #vipRoom.lux .lux-text { padding-top: 104px; }
-  #vipRoom.lux .room-badge { margin-top: 0; color: #2a1028; background: linear-gradient(135deg, #f7e5b8, #e8c47a); border: 1px solid #c69a3e; padding: 8px 18px; letter-spacing: .22em; }
-  #vipRoom.lux .room-intro h2 { font-size: 62px; margin: 14px 0 0; }
-  #vipRoom.lux .room-biz { font-size: 30px; margin-top: 2px; }
-  #vipRoom.lux .room-headline { color: #f1e6ee; margin: 12px 0 0; font-size: 18.5px; max-width: 680px; }
+  #vipRoom.lux .room-badge { margin-top: 0; color: var(--lux-ink); background: linear-gradient(135deg, #f7e5b8, #e8c47a); border: 1px solid #c69a3e; padding: 8px 18px; letter-spacing: .22em; box-shadow: 0 6px 16px rgba(198,154,62,.25); }
+  #vipRoom.lux .room-intro h2 { color: var(--lux-ink); background: none; -webkit-text-fill-color: currentColor; font-size: 62px; margin: 14px 0 0; }
+  #vipRoom.lux .room-biz { color: #8a5a1c; font-size: 30px; margin-top: 2px; }
+  #vipRoom.lux .room-headline { color: #3a2533; margin: 12px 0 0; font-size: 18.5px; max-width: 680px; }
   #vipRoom.lux .room-cta { justify-content: flex-start; gap: 14px; margin-top: 24px; }
-  #vipRoom.lux .lux-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; max-width: 1060px; margin: 46px auto 0; padding: 0 10px; }
-  #vipRoom.lux .lux-door { position: relative; height: 170px; border-radius: 20px; overflow: hidden; border: 1.5px solid rgba(232,196,122,.7); padding: 0; cursor: pointer; background: #4a1a47; box-shadow: 0 14px 30px rgba(0,0,0,.3); text-align: right; transition: transform .2s ease, box-shadow .2s ease; }
-  #vipRoom.lux .lux-door:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,.4); }
+  #vipRoom.lux .btn-primary { background: linear-gradient(135deg, #6b2a6e, #2a1028); color: #fff8ee; border: 1px solid #c69a3e; box-shadow: 0 10px 24px rgba(42,16,40,.3); }
+  #vipRoom.lux .room-cta .btn-ghost, #vipRoom.lux .room-links .btn, #vipRoom.lux .room-end .btn-ghost { background: #fffaf2; color: var(--lux-ink); border: 1.5px solid #c69a3e; }
+  #vipRoom.lux .lux-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; max-width: 1060px; margin: 46px auto 0; padding: 0 28px; }
+  #vipRoom.lux .lux-door { position: relative; height: 170px; border-radius: 20px; overflow: hidden; border: 1.5px solid rgba(198,154,62,.75); padding: 0; cursor: pointer; background: #f3e6d2; box-shadow: 0 14px 30px rgba(42,30,20,.16); text-align: right; transition: transform .2s ease, box-shadow .2s ease; }
+  #vipRoom.lux .lux-door:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(42,30,20,.24); }
   #vipRoom.lux .ld-art, #vipRoom.lux .ld-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
   #vipRoom.lux .ld-art { right: 42%; width: auto; }
-  #vipRoom.lux .lux-door::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(58,18,57,0) 8%, rgba(58,18,57,.6) 34%, rgba(58,18,57,.97) 56%); }
-  #vipRoom.lux .ld-label { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); z-index: 1; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1.02; color: #f7eef4; }
-  #vipRoom.lux .ld-label b { font-style: normal; font-family: Inter, sans-serif; font-size: 22px; color: #f3d89b; }
-  #vipRoom.lux .room-sec { max-width: 1060px; margin-left: auto; margin-right: auto; padding: 0 10px; }
+  #vipRoom.lux .lux-door::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(251,246,238,0) 8%, rgba(251,246,238,.6) 34%, rgba(251,246,238,.97) 56%); }
+  #vipRoom.lux .ld-label { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); z-index: 1; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1.02; color: var(--lux-ink); }
+  #vipRoom.lux .ld-label b { font-style: normal; font-family: Inter, sans-serif; font-size: 22px; color: #9a6f22; }
+  #vipRoom.lux .room-sec { max-width: 1116px; margin-left: auto; margin-right: auto; padding: 0 28px; }
+  #vipRoom.lux .room-sec .eyebrow { color: #9a6f22; }
+  #vipRoom.lux .room-sec .eyebrow::before { background: #c69a3e; }
+  #vipRoom.lux .room-sec h3.rh, #vipRoom.lux h3.rh.grad, #vipRoom.lux .room-end h3.rh { color: var(--lux-ink); background: none; -webkit-text-fill-color: currentColor; }
+  #vipRoom.lux .room-story p, #vipRoom.lux .room-end p { color: #3a2533; }
   @media (max-width: 760px) {
-    #vipRoom.lux { padding: 10px 10px 40px; border-radius: 22px; }
+    #vipRoom.lux { padding: 0 0 40px; border-radius: 20px; }
     #vipRoom.lux .room-intro { grid-template-columns: 1fr; text-align: center; margin-top: -70px; gap: 0; justify-items: center; }
     #vipRoom.lux .room-pic { width: 140px; height: 140px; }
     #vipRoom.lux .lux-text { padding-top: 18px; }
@@ -1137,6 +1144,27 @@
     #vipRoom.lux .lux-door { height: 130px; }
     #vipRoom.lux .ld-label { font-size: 29px; }
   }
+
+  /* ---------- The cream design being tried on index-test.html: plum sidebar, cream center, plum feature blocks ---------- */
+  .theme-cream .main { background: #fbf6ee; min-height: 100vh; color: #2a1028;
+    --text: #2a1028; --muted: #4f3a4b; --gold: #a8782a; --gold-bright: #8a5a1c; --blush: #a8466f; --blush-soft: #7a3a5a; --violet: #6b2a6e;
+    --card: #ffffff; --card-border: rgba(198, 154, 62, 0.45); --input-bg: #ffffff; --input-border: rgba(90, 33, 99, 0.28);
+    --title-grad: linear-gradient(100deg, #2a1028, #5a2163); }
+  .theme-cream .main .lede, .theme-cream .main .result-count, .theme-cream .main .price-note { color: #4f3a4b; }
+  /* plum feature blocks keep their light text */
+  .theme-cream .main .who-box, .theme-cream .main .listed, .theme-cream .main .spot, .theme-cream .main .how-in, .theme-cream .main .sharer-box, .theme-cream .main #sharerRow > div {
+    --text: #fbeff3; --muted: #ecdde7; --gold: #e8c47a; --gold-bright: #f3d89b; --blush: #f4b6c8; --title-grad: linear-gradient(100deg, #e2ccff 0%, #f2d0f7 45%, #fdd9e5 100%);
+    --card: rgba(255,255,255,0.06); --card-border: rgba(232,196,122,0.25);
+    background: linear-gradient(135deg, #4a1a47, #2a1028); color: #fbeff3; }
+  .theme-cream .main .chip, .theme-cream .main .tag { color: #4a1a47; border-color: rgba(90, 33, 99, 0.3); background: #fff; }
+  .theme-cream .main .chip[aria-pressed="true"], .theme-cream .main .chip.on { background: linear-gradient(135deg, #f3d89b, #e8c47a); color: #2a1028; border-color: #c69a3e; }
+  .theme-cream .main input, .theme-cream .main select, .theme-cream .main textarea { color: #2a1028; background-color: #ffffff; border-color: rgba(90, 33, 99, 0.28); }
+  .theme-cream .main input::placeholder { color: #8a7486; }
+  .theme-cream .main .btn-ghost { color: #2a1028; border-color: rgba(90, 33, 99, 0.35); }
+  .theme-cream .main .btn-primary { background: linear-gradient(135deg, #6b2a6e, #2a1028); color: #fff8ee; border: 1px solid #c69a3e; }
+  .theme-cream .main .who-box .btn-primary, .theme-cream .main .listed .btn-primary, .theme-cream .main .spot .btn-primary, .theme-cream .main #sharerRow .btn-primary { background: linear-gradient(135deg, #f3d89b, #f4b6c8); color: #2a1028; }
+  .theme-cream .main .who-box .btn-ghost, .theme-cream .main .listed .btn-ghost, .theme-cream .main .spot .btn-ghost, .theme-cream .main #sharerRow .btn-ghost { color: #fbeff3; border-color: rgba(232,196,122,.6); }
+  .theme-cream #vipRoom.lux { box-shadow: 0 20px 50px rgba(42,16,40,.15); }
 </style>
 </head>
 <body>
@@ -1470,6 +1498,7 @@
   /* #member/mary-park opens the Directory with that member's page at the top, so you can link straight to her */
   /* The new Featured page design is being tried out: it shows on index-test.html, or with ?lux on the address */
   var LUX = /index-test/i.test(location.pathname) || /[?&]lux\b/i.test(location.search);
+  if (LUX) document.documentElement.classList.add('theme-cream');
   var VIEW_SLUG = (function () { var mh = /^#member\/([a-z0-9-]+)/i.exec(location.hash || ''); return mh ? mh[1].toLowerCase() : ''; })();
   var SHARER_VIEW = false;
   try { REF_FRESH = sessionStorage.getItem('spSharerOn') === '1'; } catch (e) { /* fine */ }
