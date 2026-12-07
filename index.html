@@ -1203,6 +1203,59 @@
   .room-ref .rr-rate { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; color: #2a1028; line-height: 1.25; margin-top: 2px; }
   .room-ref .rr-how { font-size: 14px; color: #4f3a4b; margin-top: 2px; }
   #vipRoom.lux .btn.share-page { color: #5a2163; border-color: rgba(90, 33, 99, 0.45); background: #fff; }
+  /* Featured page ending: centered, serif heading, readable link */
+  #vipRoom.lux .room-end { max-width: 1060px; margin-left: auto; margin-right: auto; padding-left: 28px; padding-right: 28px; text-align: center; }
+  #vipRoom.lux .room-end::before { color: #c69a3e; }
+  #vipRoom.lux .room-end h3.rh { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 40px; margin: 0 auto; }
+  #vipRoom.lux .room-end .room-cta { justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  #vipRoom.lux .room-end .copy-link { color: #6b2a6e; margin-top: 18px; }
+  #vipRoom.lux .room-sec:has(.room-links) { text-align: center; }
+  #vipRoom.lux .room-sec:has(.room-links) .eyebrow { justify-content: center; }
+  #vipRoom.lux .room-sec:has(.room-links) h3.rh { margin-left: auto; margin-right: auto; }
+  #vipRoom.lux .room-links { justify-content: center; }
+  @media (max-width: 600px) { #vipRoom.lux .room-end h3.rh { font-size: 32px; } #vipRoom.lux .room-end .room-cta .btn { width: 100%; } }
+  /* Featured page: offer and community cards fill the row; a single card lies wide, picture on the left */
+  #vipRoom.lux .room-offers, #vipRoom.lux .room-loves { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  @media (min-width: 900px) {
+    #vipRoom.lux .room-offers > .room-offer:only-child, #vipRoom.lux .room-loves > .room-love:only-child { flex-direction: row; align-items: stretch; }
+    #vipRoom.lux .room-offer:only-child > .ro-art { flex: 0 0 48%; aspect-ratio: auto; min-height: 100%; }
+    #vipRoom.lux .room-offer:only-child > .ro-art { background: #2a1028; display: flex; align-items: center; }
+    #vipRoom.lux .room-offer:only-child > .ro-art img { width: 100%; height: 100%; object-fit: contain; }
+    #vipRoom.lux .room-offer:only-child > .ro-body { flex: 1 1 auto; padding: 30px 34px; }
+    #vipRoom.lux .room-love:only-child { padding: 0; overflow: hidden; gap: 0; }
+    #vipRoom.lux .room-love:only-child > :first-child { flex: 0 0 48%; margin: 0; border-radius: 0; background: #2a1028; display: flex; align-items: center; }
+    #vipRoom.lux .room-love:only-child > :first-child img { width: 100%; height: auto; object-fit: contain; }
+    #vipRoom.lux .room-love:only-child .rl-body { flex: 1 1 auto; padding: 30px 34px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  }
+  .rl-body { display: flex; flex-direction: column; gap: 10px; }
+  .rl-body .btn { align-self: stretch; }
+  #vipRoom.lux .room-love:only-child .rl-body .btn { align-self: flex-start; }
+  /* Connect with her: gold icon circles near the top of her Featured page */
+  #vipRoom.lux .lux-connect { max-width: 1000px; margin: 30px auto 0; padding: 18px 26px; display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap;
+    border-top: 1px solid rgba(198,154,62,.35); border-bottom: 1px solid rgba(198,154,62,.35); }
+  #vipRoom.lux .lc-lbl { font-size: 12.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #9a6f22; }
+  #vipRoom.lux .lc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+  #vipRoom.lux .lc-link { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: #2a1028; min-width: 64px; }
+  #vipRoom.lux .lc-ic { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: #5a2163;
+    background: radial-gradient(circle at 30% 25%, #fffaf0, #f3e2c0); border: 1.5px solid #c69a3e; box-shadow: 0 6px 14px rgba(90,33,99,.12); transition: transform .2s ease, background .2s ease, color .2s ease; }
+  #vipRoom.lux .lc-link:hover .lc-ic, #vipRoom.lux .lc-link:focus-visible .lc-ic { transform: translateY(-2px); background: linear-gradient(135deg, #6b2a6e, #2a1028); color: #f3d89b; }
+  #vipRoom.lux .lc-name { font-size: 13.5px; font-weight: 600; }
+  @media (max-width: 600px) { #vipRoom.lux .lux-connect { flex-direction: column; gap: 12px; padding: 16px 10px; } #vipRoom.lux .lc-row { gap: 12px; } }
+  /* connect box variations */
+  #vipRoom.lux .lux-connect.lc-box { margin: 0; border: 1px solid rgba(198,154,62,.6); border-radius: 22px; background: linear-gradient(160deg, #fffaf2, #f6ead8); box-shadow: 0 14px 34px rgba(90,33,99,.12); flex-direction: column; gap: 14px; position: relative; }
+  #vipRoom.lux .lux-connect.lc-box::before { content: "\2726"; position: absolute; top: -11px; left: 50%; transform: translateX(-50%); color: #c69a3e; background: var(--lux-cream); padding: 0 10px; font-size: 14px; }
+  #vipRoom.lux .lc-box .lc-lbl { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-style: italic; font-weight: 600; letter-spacing: 0; text-transform: none; color: #2a1028; }
+  #vipRoom.lux .room-intro.has-side { grid-template-columns: 210px minmax(0, 1fr) 250px; max-width: 1120px; }
+  #vipRoom.lux .lux-connect.lc-side { margin-top: 150px; padding: 22px 18px 20px; }
+  #vipRoom.lux .lc-side .lc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; }
+  #vipRoom.lux .lux-picol { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+  #vipRoom.lux .room-intro:has(.lux-picol) { grid-template-columns: 250px minmax(0, 1fr); }
+  #vipRoom.lux .lc-photo { width: 100%; padding: 20px 12px 18px; }
+  #vipRoom.lux .lc-photo .lc-lbl { font-size: 21px; }
+  #vipRoom.lux .lc-photo .lc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 4px; }
+  #vipRoom.lux .lc-photo .lc-ic { width: 44px; height: 44px; }
+  #vipRoom.lux .lc-photo .lc-name { font-size: 12px; }
+  @media (max-width: 760px) { #vipRoom.lux .room-intro.has-side { grid-template-columns: 1fr; } #vipRoom.lux .lux-connect.lc-side { margin-top: 26px; width: 100%; } #vipRoom.lux .lc-side .lc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 16px; } }
 </style>
 </head>
 <body>
@@ -3558,6 +3611,20 @@
     if (r.how) b.appendChild(el('div', 'rr-how', r.how));
     return b;
   };
+  /* simple line icons for her links */
+  var connectIcon = function (label) {
+    var P = {
+      'My website': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+      Instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/>',
+      Facebook: '<path d="M14 8.5h2.5V5H14c-2.2 0-3.8 1.7-3.8 3.9V11H8v3.5h2.2V21h3.5v-6.5h2.6l.5-3.5h-3.1V9.2c0-.4.3-.7.7-.7z"/>',
+      YouTube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor"/>',
+      TikTok: '<path d="M14 3v11.2a3.3 3.3 0 1 1-3.3-3.3"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.6"/>',
+      LinkedIn: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V17M8 7.3v.1M11.5 17v-3.8c0-1.5 1-2.7 2.4-2.7s2.1 1 2.1 2.7V17M11.5 10.5V17"/>',
+      Pinterest: '<circle cx="12" cy="12" r="9"/><path d="M10.6 20.5l1.6-7M10.3 14.2c-.9-.4-1.4-1.3-1.4-2.4 0-2.1 1.6-3.7 3.6-3.7s3.4 1.4 3.4 3.3c0 2.2-1.2 3.9-2.9 3.9-1 0-1.6-.8-1.4-1.7"/>'
+    };
+    var p = P[label] || '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';
+    return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  };
   var putImg = function (holder, src, fallbacks) {
     var list = photoSources(src).concat(fallbacks || []).filter(Boolean), i = 0;
     var next = function () {
@@ -3726,6 +3793,24 @@
       intro.appendChild(itx);
       box.appendChild(intro);
       var rsb = shareBtn({ name: R.name }); if (rsb) { var rw = el('div', 'share-row room-share'); rw.appendChild(rsb); box.appendChild(rw); }
+      /* how to connect with her, right at the top */
+      if (R.links.length) {
+        var cbar = el('div', 'lux-connect'); cbar.id = 'roomConnect';
+        cbar.appendChild(el('span', 'lc-lbl', 'Connect with ' + R.first));
+        var cl2 = el('div', 'lc-row');
+        R.links.forEach(function (x) {
+          var a = el('a', 'lc-link'); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener';
+          var ic = el('span', 'lc-ic'); ic.innerHTML = connectIcon(x[0]); ic.setAttribute('aria-hidden', 'true'); a.appendChild(ic);
+          a.appendChild(el('span', 'lc-name', x[0] === 'My website' ? 'Website' : x[0]));
+          cl2.appendChild(a);
+        });
+        cbar.appendChild(cl2);
+        /* where the connect box sits: under the buttons (default), beside her name (?connect=side) or under her photo (?connect=photo) */
+        var cpos = (/[?&]connect=(below|photo)\b/i.exec(location.search) || [])[1] || 'side';
+        if (cpos === 'side') { intro.classList.add('has-side'); cbar.classList.add('lc-box', 'lc-side'); intro.appendChild(cbar); }
+        else if (cpos === 'photo') { var pcol = el('div', 'lux-picol'); intro.insertBefore(pcol, pic); pcol.appendChild(pic); cbar.classList.add('lc-box', 'lc-photo'); pcol.appendChild(cbar); }
+        else box.appendChild(cbar);
+      }
 
       /* three doors: her offers, her community, how to connect */
       var doors = el('div', 'lux-doors');
@@ -3769,7 +3854,7 @@
     /* Her community */
     if (R.communities.length) {
       var cs = sec('roomComm', R.communities.length > 1 ? 'My communities' : 'My community', 'Come spend time with us');
-      var cwrap = el('div', 'room-comms' + (R.communities.length > 1 ? ' many' : ''));
+      var cwrap = el('div', 'room-comms many');
       cs.appendChild(cwrap);
       R.communities.forEach(function (c) {
         var cc = el('div', 'room-comm');
@@ -3782,7 +3867,7 @@
         if (c.about) cb.appendChild(el('p', '', c.about));
         var ins0 = insideOf(c), inside = Array.isArray(ins0) ? ins0 : String(ins0 || '').split(/\n+/);
         inside = inside.map(function (x) { return String(x).trim(); }).filter(Boolean);
-        var ib = R.communities.length > 1 ? el('div', 'rc-inside') : cb;
+        var ib = el('div', 'rc-inside');
         if (inside.length) {
           ib.appendChild(el('div', 'lbl2', 'What’s inside'));
           /* if she starts a line with her own emoji, it takes the place of the gold star */
@@ -3833,7 +3918,7 @@
     }
 
     /* Find her everywhere */
-    if (R.links.length) {
+    if (R.links.length && !LUX) {
       var ls = sec('roomConnect', 'Stay in touch', 'How to connect with me');
       var lw = el('div', 'room-links');
       R.links.forEach(function (x) { var b = linkBtn(x[0], x[1], false); if (b) lw.appendChild(b); });
@@ -3847,11 +3932,14 @@
       R.loves.forEach(function (r) {
         var rc = el('article', 'room-love has-img');
         addThumb(rc, r.image, ['recommended', 'promo', 'communities'], r.name);
-        rc.appendChild(el('h4', '', r.name));
-        if (r.why) rc.appendChild(whyBox(['Why ' + R.first + ' recommends it'], r.why));
-        if (levelsOf(r).length) rc.appendChild(levelsTag(levelsOf(r)));
-        var rb = linkBtn('See the community', r.link, false); if (rb) rc.appendChild(rb);
-        if (r.affiliate) rc.appendChild(el('p', 'disclose', 'Affiliate link. ' + R.first + ' may earn a fee if you join through it.'));
+        var rt = el('div', 'rl-body');
+        rt.appendChild(el('h4', '', r.name));
+        if (r.why) rt.appendChild(whyBox(['Why ' + R.first + ' recommends it'], r.why));
+        if (levelsOf(r).length) rt.appendChild(levelsTag(levelsOf(r)));
+        var rref = refBy(r.link); if (rref) rt.appendChild(roomRef(rref));
+        var rb = linkBtn('See the community', r.link, false); if (rb) rt.appendChild(rb);
+        if (r.affiliate) rt.appendChild(el('p', 'disclose', 'Affiliate link. ' + R.first + ' may earn a fee if you join through it.'));
+        rc.appendChild(rt);
         rg.appendChild(rc);
       });
       rs.appendChild(rg);
