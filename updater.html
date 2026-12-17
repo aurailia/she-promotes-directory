@@ -199,6 +199,8 @@
   a.nm-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(232, 196, 122, 0.6); text-underline-offset: 3px; }
   a.nm-link:hover { color: #f3d89b; }
   .sub.sent { color: #f3d89b; font-size: 13px; margin-top: 2px; }
+  .img-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 2px; }
+  .img-links a { color: var(--gold, #e8c77a); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -1072,12 +1074,19 @@
 
   var shortT = function (t) { t = String(t || '').trim(); return t.length > 48 ? t.slice(0, 46).replace(/\s+\S*$/, '') + '\u2026' : t; };
   /* One image row: preview, where it came from, upload, remove */
-  var imgRow = function (label, src, folder, name, mine, set) {
+  var imgRow = function (label, src, folder, name, mine, set, links) {
     var ci = el('div', 'cimg');
     var pv = el('div', 'pv', 'No image');
     src = src || '';
     var ct = el('div', 'grow');
     ct.appendChild(el('div', 'lbl', label));
+    /* links to her pages, so you can look at them and make her a banner */
+    var lk = (links || []).filter(function (x) { return x && cleanUrl(x[1]); });
+    if (lk.length) {
+      var lw = el('div', 'img-links');
+      lk.forEach(function (x) { var a = el('a', '', x[0] + ' \u2197'); a.href = cleanUrl(x[1]); a.target = '_blank'; a.rel = 'noopener'; lw.appendChild(a); });
+      ct.appendChild(lw);
+    }
     var note = el('div', 'sub2', mine ? 'Your upload. Download the file to save it.' : (isHand(src) ? 'Uploaded by you.' : (src ? 'From her form.' : 'None yet.')));
     ct.appendChild(note);
     var purl = isHand(src) ? src : (function () { var id = String(src).match(/(?:id=|\/d\/)([\w-]{10,})/); return id ? 'https://lh3.googleusercontent.com/d/' + id[1] + '=w300' : cleanUrl(src); })();
@@ -1250,22 +1259,23 @@
         var vk = nameKey(m.name), vr = null;
         vips.forEach(function (q) { if (!vr && nameKey(q.name) === vk) vr = q; });
         if (!vr) return;
-        it.appendChild(imgRow('\u2B50 VIP room banner (1800 x 600 px)', vr.banner, 'vip', m.name, /^data:/.test(vr.banner || '') ? vr.banner : null, function (x) { vr.banner = x; vr.edited = true; vr.editedAt = Date.now(); saveSpot(); renderSpotPicker(); }));
-        it.appendChild(imgRow('\u2B50 Featured card thumbnail (1600 x 900 px)', vr.thumb, 'vip', m.name + '-card', /^data:/.test(vr.thumb || '') ? vr.thumb : null, function (x) { vr.thumb = x; vr.edited = true; vr.editedAt = Date.now(); saveSpot(); renderSpotPicker(); }));
+        var vLinks = [['Her offer', m.offerLink]].concat((m.offers || []).filter(function (o) { return o && o.link && normUrl(o.link) !== normUrl(m.offerLink); }).map(function (o) { return [shortT(o.title || 'Offer'), o.link]; })).concat(m.community ? [[m.community.name || 'Her community', m.community.link]] : []);
+        it.appendChild(imgRow('\u2B50 VIP room banner (1800 x 600 px)', vr.banner, 'vip', m.name, /^data:/.test(vr.banner || '') ? vr.banner : null, function (x) { vr.banner = x; vr.edited = true; vr.editedAt = Date.now(); saveSpot(); renderSpotPicker(); }, vLinks));
+        it.appendChild(imgRow('\u2B50 Featured card thumbnail (1600 x 900 px)', vr.thumb, 'vip', m.name + '-card', /^data:/.test(vr.thumb || '') ? vr.thumb : null, function (x) { vr.thumb = x; vr.edited = true; vr.editedAt = Date.now(); saveSpot(); renderSpotPicker(); }, vLinks));
       })();
-      if (m.offer || m.offerName) it.appendChild(imgRow('Offer image: ' + shortT(m.offerName || m.offer), m.offerImage, 'offers', m.offerName || m.name, saved.oImg[oKey(m.id, null)], function (v) { saved.oImg[oKey(m.id, null)] = v; }));
+      if (m.offer || m.offerName) it.appendChild(imgRow('Offer image: ' + shortT(m.offerName || m.offer), m.offerImage, 'offers', m.offerName || m.name, saved.oImg[oKey(m.id, null)], function (v) { saved.oImg[oKey(m.id, null)] = v; }, [['Open her offer', m.offerLink]]));
       (m.offers || []).forEach(function (o) {
         if (!o || !(o.title || o.desc)) return;
         if (normUrl(o.link) && normUrl(o.link) === normUrl(m.offerLink)) return;
-        it.appendChild(imgRow('Offer image: ' + shortT(o.title || o.desc), o.image, 'offers', o.title || m.name, saved.oImg[oKey(m.id, o)], function (v) { saved.oImg[oKey(m.id, o)] = v; }));
+        it.appendChild(imgRow('Offer image: ' + shortT(o.title || o.desc), o.image, 'offers', o.title || m.name, saved.oImg[oKey(m.id, o)], function (v) { saved.oImg[oKey(m.id, o)] = v; }, [['Open this offer', o.link]]));
       });
-      if (m.community) it.appendChild(imgRow('Community image: ' + m.community.name, m.community.image, 'communities', m.community.name, saved.cImg[m.id], function (v) { saved.cImg[m.id] = v; }));
+      if (m.community) it.appendChild(imgRow('Community image: ' + m.community.name, m.community.image, 'communities', m.community.name, saved.cImg[m.id], function (v) { saved.cImg[m.id] = v; }, [['Open her community', m.community.link]]));
       (m.recommends || []).forEach(function (r) {
         if (!r || !r.name) return;
-        it.appendChild(imgRow((r.own ? 'Her community: ' : 'Recommended: ') + r.name, r.image, 'recommended', r.name, saved.rImg[rKey(m.id, r)], function (v) { saved.rImg[rKey(m.id, r)] = v; }));
+        it.appendChild(imgRow((r.own ? 'Her community: ' : 'Recommended: ') + r.name, r.image, 'recommended', r.name, saved.rImg[rKey(m.id, r)], function (v) { saved.rImg[rKey(m.id, r)] = v; }, [['Open it', r.link]]));
       });
       cleanExtras(m).forEach(function (r) {
-        var row = imgRow('Extra recommended: ' + r.name, r.image, 'recommended', r.name, saved.rImg[rKey(m.id, r)], function (v) { saved.rImg[rKey(m.id, r)] = v; });
+        var row = imgRow('Extra recommended: ' + r.name, r.image, 'recommended', r.name, saved.rImg[rKey(m.id, r)], function (v) { saved.rImg[rKey(m.id, r)] = v; }, [['Open it', r.link]]);
         var rm = el('button', 'btn btn-ghost btn-sm', 'Take off her listing'); rm.type = 'button';
         rm.addEventListener('click', function () {
           if (rm.getAttribute('data-sure') !== '1') { rm.setAttribute('data-sure', '1'); rm.textContent = 'Tap again to take it off'; return; }
@@ -1797,6 +1807,10 @@
     var bt = el('div', 'grow');
     bt.appendChild(el('div', 'lbl', 'VIP room banner'));
     bt.appendChild(el('div', 'sub2', 'Best size 1800 x 600 px. Optional. Without one, her community image is used.'));
+    var bwL = el('label', 'sub2'); bwL.style.display = 'flex'; bwL.style.gap = '8px'; bwL.style.alignItems = 'center'; bwL.style.marginTop = '8px';
+    var bwC = document.createElement('input'); bwC.type = 'checkbox'; bwC.checked = !!v.bannerWave;
+    bwL.appendChild(bwC); bwL.appendChild(document.createTextNode('My banner already has its own gold wave at the bottom (made with the banner shape)'));
+    bt.appendChild(bwL);
     bWrap.appendChild(bt);
     var up = document.createElement('label'); up.className = 'file';
     var fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/*';
@@ -1862,6 +1876,7 @@
       var ph = fPhoto.value.trim();
       if (ph) nv.photo = photoUrl(ph); else if (!/^data:/.test(nv.photo)) nv.photo = '';
       nv.banner = banner;
+      nv.bannerWave = !!bwC.checked;
       var oldCs = nv.communities || [];
       var lost = cRows.filter(function (r) { return (r.inside.value.trim() || r.access.value.trim() || r.about.value.trim()) && !(r.name.value.trim() && r.link.value.trim()); });
       if (lost.length) { st.textContent = 'Add the community name and link so what you typed can be saved.'; return; }
