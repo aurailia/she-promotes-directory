@@ -1264,8 +1264,9 @@
   #vipRoom.lux.own-wave .room-art { aspect-ratio: auto !important; height: auto !important; }
   #vipRoom.lux.own-wave .room-art img { position: static !important; width: 100% !important; height: auto !important; object-fit: contain !important; display: block; }
   /* set images for the My Offers and My Community boxes: they already fade to cream on the right */
-  #vipRoom.lux .lux-door.set-art .ld-art { right: 0; }
+  #vipRoom.lux .lux-door.set-art .ld-art { right: 0; -webkit-mask-image: linear-gradient(90deg,#000 28%,transparent 50%); mask-image: linear-gradient(90deg,#000 28%,transparent 50%); } #vipRoom.lux .lux-door.set-art .ld-art img { object-position: left center; }
   #vipRoom.lux .lux-door.set-art::after { background: linear-gradient(90deg, rgba(251,246,238,0) 28%, rgba(251,246,238,.7) 48%, rgba(251,246,238,.95) 64%); }
+  #vipRoom.lux .lux-door.long .ld-label { font-size: 29px; }
 </style>
 </head>
 <body>
@@ -3776,7 +3777,7 @@
       wave.innerHTML = '<svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,70 C220,130 420,10 640,48 C860,86 1010,20 1200,40 L1200,120 L0,120 Z" fill="#fbf6ee"/><path d="M0,70 C220,130 420,10 640,48 C860,86 1010,20 1200,40" fill="none" stroke="url(#luxg)" stroke-width="5"/><defs><linearGradient id="luxg" x1="0" x2="1"><stop offset="0" stop-color="#b8862f"/><stop offset=".5" stop-color="#f3d89b"/><stop offset="1" stop-color="#b8862f"/></linearGradient></defs></svg>';
       if (!v.bannerWave) hero.appendChild(wave); else box.classList.add('own-wave');
       box.appendChild(hero);
-      var go = function (id) { var t = $(id); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+      var go = function (id) { var t = $(id) || $('roomOffers') || box; if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
       var intro = el('div', 'room-intro');
       var pic = el('div', 'room-pic'); pic.appendChild(avatar(R.photo, R.name)); intro.appendChild(pic);
       var itx = el('div', 'lux-text');
@@ -3825,17 +3826,16 @@
       /* three doors: her offers, her community, how to connect */
       var doors = el('div', 'lux-doors');
       var door = function (label, img, id, setArt) {
-        var d = el('button', 'lux-door' + (setArt ? ' set-art' : '')); d.type = 'button';
+        var d = el('button', 'lux-door' + (setArt ? ' set-art' : '') + (label.length > 11 ? ' long' : '')); d.type = 'button';
         var di = el('div', 'ld-art'); di.setAttribute('aria-hidden', 'true'); putImg(di, img, []); d.appendChild(di);
         var dl = el('span', 'ld-label'); var lw = label.split(' '), half = Math.ceil(lw.length / 2); dl.innerHTML = lw.slice(0, half).join(' ') + '<br>' + lw.slice(half).join(' ') + ' <b aria-hidden="true">\u2192</b>'; d.appendChild(dl);
         d.addEventListener('click', function () { go(id); });
         doors.appendChild(d);
       };
-      if (R.offers.length) door(R.offers.length > 1 ? 'My Offers' : 'My Offer', 'images/doors/offers.jpg', 'roomOffers', true);
-      if (R.communities.length) door(R.communities.length > 1 ? 'My Communities' : 'My Community', 'images/doors/community.jpg', 'roomComm', true);
-      /* her recommendations when she has them, otherwise how to connect with her */
-      if (R.loves.length) door('Communities I Love', 'images/doors/community.jpg', 'roomLoves', true);
-      else if (R.links.length) door('Connect With Me', R.photo || R.banner, 'roomConnect');
+      /* always the same three: My Offers, My Story, My Communities */
+      door('My Offers', 'images/doors/offers.jpg', R.offers.length ? 'roomOffers' : 'roomStory', true);
+      door('My Story', R.photo || R.banner, 'roomStory');
+      door('My Communities', 'images/doors/community.jpg', R.communities.length ? 'roomComm' : (R.loves.length ? 'roomLoves' : 'roomSP'), true);
       if (doors.childNodes.length > 1) box.appendChild(doors);
     }
 
@@ -3854,7 +3854,7 @@
 
     /* Her story */
     if (R.story || R.who) {
-      var st = sec('', 'My story', 'Hi, I’m ' + R.first);
+      var st = sec('roomStory', 'My story', 'Hi, I’m ' + R.first);
       var g = el('div', 'room-story' + (R.who ? '' : ' solo'));
       var txt = el('div');
       if (R.who) { while (st.firstChild) txt.appendChild(st.firstChild); }
@@ -3955,6 +3955,17 @@
         rg.appendChild(rc);
       });
       rs.appendChild(rg);
+    }
+
+    /* no communities of her own or ones she loves: show She Promotes, where every featured woman is a member */
+    if (!R.communities.length && !R.loves.length) {
+      var sps = sec('roomSP', 'My community', 'Where you’ll find me');
+      var spc = el('article', 'room-love');
+      var spb = el('div', 'rl-body');
+      spb.appendChild(el('h4', '', 'She Promotes™'));
+      spb.appendChild(el('p', '', R.first + ' is part of She Promotes™, a community where women in business support, promote and buy from each other. Come say hi to her there.'));
+      var spl = linkBtn('Join She Promotes™ free', JOIN_URL, false); if (spl) spb.appendChild(spl);
+      spc.appendChild(spb); sps.appendChild(spc);
     }
 
     /* The way out */
