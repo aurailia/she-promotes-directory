@@ -3834,8 +3834,8 @@
       };
       /* always the same three: My Offers, My Story, My Communities */
       door('My Offers', 'images/doors/offers.jpg', R.offers.length ? 'roomOffers' : 'roomStory', true);
-      door('My Story', R.photo || R.banner, 'roomStory');
       door('My Communities', 'images/doors/community.jpg', R.communities.length ? 'roomComm' : (R.loves.length ? 'roomLoves' : 'roomSP'), true);
+      door('My Story', R.photo || R.banner, 'roomStory');
       if (doors.childNodes.length > 1) box.appendChild(doors);
     }
 
