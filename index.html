@@ -951,7 +951,7 @@
   .room-comms .room-comm .rc-art:has(img) { aspect-ratio: auto; }
   .room-comms .room-comm .rc-art:has(img) img { position: static; height: auto; }
   .room-comms .room-comm .rc-art:has(img)::before { display: none; }
-  #roomComm, #roomOffers { scroll-margin-top: 70px; }
+  #roomComm, #roomOffers, #roomLoves, #roomConnect { scroll-margin-top: 70px; }
   .room-comms .room-comm .rc-body { flex: 1 1 auto; }
   .room-comms .room-comm .rc-body .btn { margin-top: auto; }
   .room-comms .room-comm .rc-body .access { margin-bottom: 6px; }
@@ -1256,6 +1256,16 @@
   #vipRoom.lux .lc-photo .lc-ic { width: 44px; height: 44px; }
   #vipRoom.lux .lc-photo .lc-name { font-size: 12px; }
   @media (max-width: 760px) { #vipRoom.lux .room-intro.has-side { grid-template-columns: 1fr; } #vipRoom.lux .lux-connect.lc-side { margin-top: 26px; width: 100%; } #vipRoom.lux .lc-side .lc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 16px; } }
+  /* her banner has its own wave: no second wave, and on phones her photo sits lower so it doesn't cover the banner's words */
+  /* her banner has its own cream below the wave, so pull the photo up so it sits over the bottom of the banner */
+  #vipRoom.lux.own-wave .room-intro { margin-top: -150px; }
+  @media (max-width: 760px) { #vipRoom.lux.own-wave .room-intro { margin-top: -48px; } }
+  /* her own banner (made with the banner shape): show the whole image at its own height, nothing cropped */
+  #vipRoom.lux.own-wave .room-art { aspect-ratio: auto !important; height: auto !important; }
+  #vipRoom.lux.own-wave .room-art img { position: static !important; width: 100% !important; height: auto !important; object-fit: contain !important; display: block; }
+  /* set images for the My Offers and My Community boxes: they already fade to cream on the right */
+  #vipRoom.lux .lux-door.set-art .ld-art { right: 0; }
+  #vipRoom.lux .lux-door.set-art::after { background: linear-gradient(90deg, rgba(251,246,238,0) 28%, rgba(251,246,238,.7) 48%, rgba(251,246,238,.95) 64%); }
 </style>
 </head>
 <body>
@@ -3721,7 +3731,7 @@
     var box = $('vipRoom');
     box.hidden = false;
     box.innerHTML = '';
-    box.classList.toggle('lux', LUX);
+    box.classList.toggle('lux', LUX); box.classList.remove('own-wave');
     $('topbarSec').textContent = R.name;
     if (!fromHash && canUseHash) { try { history.replaceState(null, '', '#featured/' + roomSlug(v)); } catch (e) { /* ignore */ } }
     var back = el('button', 'back room-back', '← All ' + VIP_NAME);
@@ -3764,7 +3774,7 @@
       /* the gold wave along the bottom of her banner */
       var wave = document.createElement('div'); wave.className = 'lux-wave'; wave.setAttribute('aria-hidden', 'true');
       wave.innerHTML = '<svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,70 C220,130 420,10 640,48 C860,86 1010,20 1200,40 L1200,120 L0,120 Z" fill="#fbf6ee"/><path d="M0,70 C220,130 420,10 640,48 C860,86 1010,20 1200,40" fill="none" stroke="url(#luxg)" stroke-width="5"/><defs><linearGradient id="luxg" x1="0" x2="1"><stop offset="0" stop-color="#b8862f"/><stop offset=".5" stop-color="#f3d89b"/><stop offset="1" stop-color="#b8862f"/></linearGradient></defs></svg>';
-      hero.appendChild(wave);
+      if (!v.bannerWave) hero.appendChild(wave); else box.classList.add('own-wave');
       box.appendChild(hero);
       var go = function (id) { var t = $(id); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
       var intro = el('div', 'room-intro');
@@ -3814,16 +3824,18 @@
 
       /* three doors: her offers, her community, how to connect */
       var doors = el('div', 'lux-doors');
-      var door = function (label, img, id) {
-        var d = el('button', 'lux-door'); d.type = 'button';
+      var door = function (label, img, id, setArt) {
+        var d = el('button', 'lux-door' + (setArt ? ' set-art' : '')); d.type = 'button';
         var di = el('div', 'ld-art'); di.setAttribute('aria-hidden', 'true'); putImg(di, img, []); d.appendChild(di);
-        var dl = el('span', 'ld-label'); dl.innerHTML = label.replace(' ', '<br>') + ' <b aria-hidden="true">\u2192</b>'; d.appendChild(dl);
+        var dl = el('span', 'ld-label'); var lw = label.split(' '), half = Math.ceil(lw.length / 2); dl.innerHTML = lw.slice(0, half).join(' ') + '<br>' + lw.slice(half).join(' ') + ' <b aria-hidden="true">\u2192</b>'; d.appendChild(dl);
         d.addEventListener('click', function () { go(id); });
         doors.appendChild(d);
       };
-      if (R.offers.length) door(R.offers.length > 1 ? 'My Offers' : 'My Offer', (R.offers[0] || {}).image || R.banner, 'roomOffers');
-      if (R.communities.length) door(R.communities.length > 1 ? 'My Communities' : 'My Community', mainC && mainC.image || R.banner, 'roomComm');
-      if (R.links.length) door('Connect With Me', R.photo || R.banner, 'roomConnect');
+      if (R.offers.length) door(R.offers.length > 1 ? 'My Offers' : 'My Offer', 'images/doors/offers.jpg', 'roomOffers', true);
+      if (R.communities.length) door(R.communities.length > 1 ? 'My Communities' : 'My Community', 'images/doors/community.jpg', 'roomComm', true);
+      /* her recommendations when she has them, otherwise how to connect with her */
+      if (R.loves.length) door('Communities I Love', 'images/doors/community.jpg', 'roomLoves', true);
+      else if (R.links.length) door('Connect With Me', R.photo || R.banner, 'roomConnect');
       if (doors.childNodes.length > 1) box.appendChild(doors);
     }
 
@@ -3927,7 +3939,7 @@
 
     /* Communities she loves */
     if (R.loves.length) {
-      var rs = sec('', 'Recommended', 'Communities I love');
+      var rs = sec('roomLoves', 'Recommended', 'Communities I love');
       var rg = el('div', 'room-loves');
       R.loves.forEach(function (r) {
         var rc = el('article', 'room-love has-img');
