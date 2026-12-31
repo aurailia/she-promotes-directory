@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-30T21:10:27.965Z",
+  "updated": "2026-12-31T04:24:11.995Z",
   "featured": [
     {
       "name": "She Promotes™",
@@ -1198,7 +1198,25 @@
       "how": ""
     }
   },
-  "collabs": [],
+  "collabs": [
+    {
+      "id": "co-116ffaf5",
+      "type": "Available as a guest or speaker",
+      "title": "Guest Mindset Workshops & Podcast Conversations",
+      "desc": "Hi, I’m Coach Lori, an Enlifted Level 3 Verified mindset coach and entrepreneur. I love helping high-achieving women recognize the words and stories that quietly shape their confidence, choices and experience of everyday life.\n\nI’d love to collaborate with community owners, podcast hosts and event organizers who want to offer their audiences practical mindset tools. One of my favorite topics is Words Matter: Lead Yourself With Clarity, Confidence and Compassion, featuring simple language exercises and my Observe, Question, Choose, Live framework.\n\nIf that sounds like something your community would enjoy, let’s connect!",
+      "fit": "Women’s business community owners, podcast hosts and event organizers who want to offer practical mindset and self-leadership tools.",
+      "formats": [
+        "Podcast",
+        "Guest workshop or training"
+      ],
+      "name": "Lori Watson",
+      "business": "Lori Watson Coaching",
+      "contact": "link",
+      "link": "https://www.loriwatsoncoaching.com",
+      "until": "",
+      "added": "2026-12-30"
+    }
+  ],
   "sections": {
     "mlt066d|o|highpriestessts.com/hpts-option": {
       "yourself": [
