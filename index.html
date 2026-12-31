@@ -1736,6 +1736,8 @@
     return DAYS[(new Date().getDay() + 6) % 7];
   })();
   var linkKey = function (u) { return String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0].replace(/\/+$/, '').replace(/\/about$/, ''); };
+  /* the same community under two links (skool.com/she-promotes and skool.com/she-promotes-7924) counts as one */
+  var sameKey = function (u) { var k = linkKey(u); var m = k.match(/^skool\.com\/([^\/]+)$/); return m ? 'skool.com/' + m[1].replace(/-\d+$/, '').replace(/-/g, '') : k; };
   var VIP_NAME = 'Featured Businesses';   /* the page that holds every VIP's page */
   var TITLES = { skool: 'Grow Your Skool Community', business: 'Grow Your Business', yourself: 'Mind, Body & Soul', shop: 'Women-Owned Shops', training: 'Trainings & Certifications', share: 'Directory Referral Program', events: 'Upcoming Events', vip: VIP_NAME, calendar: 'Where can I promote today?', home: 'Home', offers: 'Offers & Services', communities: 'Communities', recommended: 'Recommended Communities', promo: 'Promo Communities', collabs: 'Collab Board', referrals: 'Referral Programs' };
   var INTROS = {
@@ -2055,7 +2057,7 @@
        The main button rotates daily between their links so each woman gets her turn at the referral. */
     var grp = {}, gOrder = [];
     recs.forEach(function (it) {
-      var k = linkKey(it.rec.link) || norm(it.rec.name);
+      var k = sameKey(it.rec.link) || norm(it.rec.name);
       if (!grp[k]) { grp[k] = []; gOrder.push(k); }
       grp[k].push(it);
     });
@@ -2660,14 +2662,14 @@
     communities.forEach(function (m) {
       var cv = ovFor(commKey(m));
       if (cv ? (cv.skool || []).indexOf('Promo Communities') === -1 : commCats(m.community).indexOf(PROMO_CAT) === -1) return;
-      var k = linkKey(m.community.link) || norm(m.community.name);
+      var k = sameKey(m.community.link) || norm(m.community.name);
       if (seen[k]) return; seen[k] = true;
       out.push({ m: m });
     });
     promos.forEach(function (f) {
       var fv = ovFor(promoKey(f));
       if (fv && (fv.skool || []).indexOf('Promo Communities') === -1) return;
-      var k = linkKey(f.link) || norm(f.name);
+      var k = sameKey(f.link) || norm(f.name);
       if (seen[k]) return; seen[k] = true;
       out.push({ f: f });
     });
@@ -2712,7 +2714,7 @@
       if (cov) {
         if (!(cov[key] || []).length) return;
         if (offerSeen[(linkKey(m.community.link) || '') + '|' + norm(m.community.name)]) return;
-        seenC[linkKey(m.community.link) || norm(m.community.name)] = true;
+        seenC[sameKey(m.community.link) || norm(m.community.name)] = true;
         list.push({ k: 'c', m: m, sec: cov[key][0], secs: cov[key].slice(), main: '' }); return;
       }
       var ps = commPlaces(m);
@@ -2720,7 +2722,7 @@
       if (ps.indexOf(key) === -1 && !(key === 'skool' && commCats(m.community).indexOf(PROMO_CAT) !== -1)) return;
       /* same name and link as one of her offers here: show it once */
       if (offerSeen[(linkKey(m.community.link) || '') + '|' + norm(m.community.name)]) return;
-      seenC[linkKey(m.community.link) || norm(m.community.name)] = true;
+      seenC[sameKey(m.community.link) || norm(m.community.name)] = true;
       var sc = byOrd(pillarSecsOf(key, commCats(m.community), ps.indexOf('training') !== -1, false, []));
       var cmn = mainSpotIn(key, m.community.mainSpots, sc, false);
       list.push({ k: 'c', m: m, sec: cmn || sc[0], secs: sc, main: cmn });
@@ -2729,7 +2731,7 @@
       var pov = ovFor(promoKey(f));
       if (!pov && !P.promos) return;
       if (pov && !(pov[key] || []).length) return;
-      var lk = linkKey(f.link) || norm(f.name);
+      var lk = sameKey(f.link) || norm(f.name);
       if (seenC[lk]) return;
       seenC[lk] = true;
       var ps2 = pov ? pov[key].slice() : ['Promo Communities'];

@@ -4,7 +4,7 @@
   "featured": [
     {
       "name": "She Promotes™",
-      "link": "https://www.skool.com/she-promotes-7924/about",
+      "link": "https://www.skool.com/she-promotes/about",
       "platform": "Skool",
       "access": "Free and paid options",
       "about": "A promo community for women in business. Promote your purpose driven business in a space made for women.",
@@ -556,14 +556,6 @@
       "The Meet Your Wealth Queen Archetype quiz",
       "Share the Love: a 40% affiliate fee"
     ],
-    "skool.com/she-promotes-7924": [
-      "Promote your business on Mondays and Wednesdays",
-      "Promote your community on Saturdays",
-      "Unlimited promos during the End of Month Celebration weekend",
-      "Learn the psychology of selling in She Sells™",
-      "Connect with women in business and find collabs in Collab Corner",
-      "The She Promotes™ Directory"
-    ],
     "skool.com/become-seen-hub-8620": [
       "Promote on Tuesdays and Thursdays (one promo post a day)",
       "The Connect & Promote Saturday thread",
@@ -668,12 +660,12 @@
       "For Skool group owners only"
     ],
     "skool.com/she-promotes": [
-      "Promote your business twice a week (Mondays and Wednesdays)",
+      "Promote your business on Mondays and Wednesdays",
       "Promote your community on Saturdays",
-      "Unlimited promos during our End of Month Celebration weekend",
-      "Learn the psychology of selling in She Sells",
+      "Unlimited promos during the End of Month Celebration weekend",
+      "Learn the psychology of selling in She Sells™",
       "Connect with women in business and find collabs in Collab Corner",
-      "Browse the She Promotes™ Directory"
+      "The She Promotes™ Directory"
     ]
   },
   "levels": {
@@ -773,20 +765,6 @@
       {
         "name": "VIP",
         "price": "$147/month or $888/year"
-      }
-    ],
-    "skool.com/she-promotes-7924": [
-      {
-        "name": "Free",
-        "price": "$0"
-      },
-      {
-        "name": "Premium",
-        "price": "$3/month or $27/year"
-      },
-      {
-        "name": "VIP",
-        "price": "$7/month or $60/year"
       }
     ],
     "skool.com/become-seen-hub-8620": [
@@ -1165,10 +1143,6 @@
       "rate": "50% commission for life",
       "how": ""
     },
-    "skool.com/she-promotes-7924": {
-      "rate": "50% commission for life",
-      "how": ""
-    },
     "skool.com/become-seen-hub-8620": {
       "rate": "50% commission for life",
       "how": ""
@@ -1285,7 +1259,7 @@
       "yourself",
       "shop"
     ],
-    "m1hua3tb|c|skool.com/she-promotes-7924": [
+    "m1hua3tb|c|skool.com/she-promotes": [
       "skool",
       "business"
     ]
@@ -1869,7 +1843,7 @@
         },
         {
           "name": "She Promotes™",
-          "link": "https://www.skool.com/she-promotes-7924/about",
+          "link": "https://www.skool.com/she-promotes/about",
           "categories": [
             "Promo & Networking",
             "Skool Community Growth"
@@ -3169,7 +3143,7 @@
       "recommends": [
         {
           "name": "She Promotes",
-          "link": "https://www.skool.com/she-promotes-7924",
+          "link": "https://www.skool.com/she-promotes",
           "category": "Promo Group",
           "about": "Women in business networking, promoting, and supporting each other every day.",
           "access": "Free with a paid upgrade",
