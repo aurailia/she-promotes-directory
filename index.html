@@ -569,6 +569,8 @@
     .card.detail.split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 30px; align-items: start; }
     .card.detail.split .det-media { position: sticky; top: 0; }
     .card.detail.split:has(.det-media > [hidden]) { display: block; }
+    .card.detail.split .det-media:has(> [hidden]) { position: static; }
+    .card.detail.split .det-media:has(> [hidden]) + .det-info { margin-top: 18px; }
     .dialog.det:not(:has(.split)), .dialog.det:has(.det-media > [hidden]) { max-width: 620px; }
     .pf-grid.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: start; }
     .pf-grid.two .pf-col { display: block; }
@@ -2036,7 +2038,8 @@
       (m.recommends || []).slice(0, 3).concat(m.extraRecommends || []).forEach(function (r) {
         if (!r || !r.name || !r.link || r.own) return;
         /* the same community twice from the same woman shows once */
-        var k = linkKey(r.link) || norm(r.name);
+        /* (an old and a new link to the same community count as one) */
+        var k = sameKey(r.link) || norm(r.name);
         if (mine[k]) return;
         mine[k] = true;
         recs.push({ rec: r, member: m });
@@ -2059,6 +2062,8 @@
     recs.forEach(function (it) {
       var k = sameKey(it.rec.link) || norm(it.rec.name);
       if (!grp[k]) { grp[k] = []; gOrder.push(k); }
+      /* each woman shows once per community, even when it was also added in the Updater */
+      if (grp[k].some(function (o) { return norm(o.member.name) === norm(it.member.name); })) return;
       grp[k].push(it);
     });
     recs = gOrder.map(function (k) {
@@ -2302,7 +2307,7 @@
     if (r.affiliate) tags.appendChild(el('span', 'tag gold', 'Affiliate link'));
     if (tags.childNodes.length) c.appendChild(tags);
     var all = item.all || [item];
-    if (all.length > 1) c.appendChild(el('p', 'by', 'Recommended by ' + whoNames(item) + '. Each button below uses her own link, so she gets the credit.'));
+    if (all.length > 1) c.appendChild(el('p', 'by', 'Recommended by ' + whoNames(item) + '. Pick whose link you\u2019d like to use.'));
     all.forEach(function (o) {
       var om = o.member, or = o.rec;
       var notListed = String(om.id || '').indexOf('by-') === 0;
@@ -2312,7 +2317,7 @@
       else { var by = el('p', 'by', 'Recommended by '); by.appendChild(nb); c.appendChild(by); }
       if (all.length > 1) {
         var a2 = el('div', 'actions');
-        var lb2 = linkBtn('Visit with ' + om.name.split(' ')[0] + '\u2019s link', or.link, false);
+        var lb2 = linkBtn('Use ' + om.name.split(' ')[0] + '\u2019s link', or.link, true);
         if (lb2) a2.appendChild(lb2);
         c.appendChild(a2);
       }
@@ -2362,6 +2367,8 @@
   };
   var memberOfItem = function (it) {
     if (!it) return null;
+    /* a recommended community only needs the button that takes you there */
+    if (it.rec) return null;
     var m = it.k ? (it.k === 'o' || it.k === 'c' ? it.m : null) : it.f ? null : it.member ? it.member : it.m ? it.m : (it.name && it.id ? it : null);
     return m && m.name ? (m._base || m) : null;
   };
