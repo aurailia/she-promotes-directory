@@ -224,7 +224,7 @@
   var DIRECTORY_URL = 'https://aurailia.github.io/she-promotes-directory/';
 
   var CATEGORIES = ['Energy Healing', 'Hypnosis & Subconscious Work', 'Quantum Journeys Hypnosis', 'Faith & Spiritual Growth', 'Money Mindset & Wealth', 'Manifestation', 'Life & Purpose Coaching',
-    'Relationship & Family Coaching', 'Business Coaching & Strategy', 'Human Design & Astrology', 'Intuitive Readings', 'Nutrition & Fitness', 'Perimenopause & Menopause', 'Beauty & Skincare',
+    'Relationship & Family Coaching', 'Business Coaching & Strategy', 'Human Design & Astrology', 'Intuitive Readings', 'Nutrition & Fitness', 'Whole Body Wellness', 'Perimenopause & Menopause', 'Beauty & Skincare',
     'Social Media & Content', 'Websites, Funnels & Tech', 'AI & Automation Support', 'Virtual Assistants & Admin', 'Branding, Design & Photography', 'Handmade & Gifts',
     'Skool Community Growth', 'Skool Tools & Apps'];
   var COMM_CATS = CATEGORIES.concat(['Promo & Networking']);
@@ -235,7 +235,7 @@
     { name: 'Mindset & Growth', cats: ['Life & Purpose Coaching', 'Money Mindset & Wealth', 'Manifestation', 'Hypnosis & Subconscious Work', 'Relationship & Family Coaching'] },
     { name: 'Spiritual & Energy', cats: ['Energy Healing', 'Quantum Journeys Hypnosis', 'Human Design & Astrology', 'Intuitive Readings'] },
     { name: 'Faith & Spirit', cats: ['Faith & Spiritual Growth'] },
-    { name: 'Wellness & Self Care', cats: ['Nutrition & Fitness', 'Perimenopause & Menopause'] },
+    { name: 'Wellness & Self Care', cats: ['Nutrition & Fitness', 'Whole Body Wellness', 'Perimenopause & Menopause'] },
     { name: 'Women-Owned Shops', cats: ['Beauty & Skincare', 'Handmade & Gifts'] }
   ];
 
@@ -630,7 +630,7 @@
     var picking = st.id === 'you' && !S.token;
     if (S.hadDraft && !S.token) h += '<div class="ready fresh-bar"><span>Picking up where you left off' + (has('name') ? ' with <b>' + esc(val('name')) + '</b>' : '') + '.</span> <button type="button" class="btn btn-ghost btn-sm" id="freshStart">' + (S.freshConfirm ? 'Tap again to clear it' : 'Start a new one') + '</button></div>';
     if (picking) h += fieldHtml('want');
-    if (picking && !has('want')) h += '<p class="help" style="margin-top:4px">Pick one and tap Next.</p>';
+    if (picking && !has('want')) h += '<p class="help" style="margin-top:4px">Tap one to get started.</p>';
     if (S.token && i === 0) h += '<div class="ready side-acts"><b>Got an event coming up, or looking for a collab partner?</b> Share it from here. Your name and Skool profile are already filled in.<div class="done-actions"><button type="button" class="btn btn-ghost btn-sm" id="doneEvent">Share an event</button><button type="button" class="btn btn-ghost btn-sm" id="doneCollab">Post a collab</button></div></div>';
     if (picking && val('want') === WANT_LIST && !has('name')) h += linkHtml();
     var aiFirst = i === 0 && (S.token || val('want') === WANT_LIST);
@@ -649,8 +649,12 @@
     h += '<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" id="hpField" tabindex="-1" autocomplete="off"></label></div>';
     if (S.formError) h += '<div class="form-error" role="alert">' + esc(S.formError) + '</div>';
     var last = i === all.length - 1;
+    /* No Next button until she picks what she wants to do */
+    if (picking && !has('want')) h += '</form>';
+    else {
     h += '<div class="nav">' + (i > 0 ? '<button type="button" class="btn btn-ghost" id="backBtn">Back</button>' : '');
     h += '<button type="submit" class="btn btn-primary" id="nextBtn"' + (S.sending || S.busy ? ' disabled' : '') + '>' + (S.sending ? 'Sending...' : S.busy ? 'Getting your image ready...' : last ? (S.token ? 'Save my changes' : isEvent() ? 'Send my event' : isCollab() ? 'Send my collab' : 'Send to Aurailia') : (st.group && !(st.group === 'o' ? S.offers : S.recs) ? 'Skip' : 'Next')) + '</button></div></form>';
+    }
     if (!S.token) h += '<p class="saved-note">Your answers save on this device as you go. If you leave before sending, you\'ll need to add your images again.</p>';
     app.innerHTML = h;
     if (top) { window.scrollTo(0, 0); var t = document.getElementById('stepTitle'); if (t) t.focus({ preventScroll: true }); }

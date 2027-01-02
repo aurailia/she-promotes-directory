@@ -1633,7 +1633,7 @@
   var CATEGORIES = [
     'Energy Healing', 'Hypnosis & Subconscious Work', 'Quantum Journeys Hypnosis', 'Faith & Spiritual Growth', 'Money Mindset & Wealth', 'Manifestation', 'Life & Purpose Coaching',
     'Relationship & Family Coaching', 'Business Coaching & Strategy', 'Human Design & Astrology',
-    'Intuitive Readings', 'Nutrition & Fitness', 'Perimenopause & Menopause', 'Beauty & Skincare',
+    'Intuitive Readings', 'Nutrition & Fitness', 'Whole Body Wellness', 'Perimenopause & Menopause', 'Beauty & Skincare',
     'Social Media & Content', 'Websites, Funnels & Tech', 'AI & Automation Support',
     'Virtual Assistants & Admin', 'Branding, Design & Photography', 'Handmade & Gifts',
     'Skool Community Growth', 'Skool Tools & Apps'
@@ -1643,7 +1643,7 @@
     { key: 'mindset', name: 'Mindset & Growth', short: 'Mindset', cats: ['Life & Purpose Coaching', 'Money Mindset & Wealth', 'Manifestation', 'Hypnosis & Subconscious Work', 'Relationship & Family Coaching'] },
     { key: 'spiritual', name: 'Spiritual & Energy', short: 'Spiritual', cats: ['Energy Healing', 'Quantum Journeys Hypnosis', 'Human Design & Astrology', 'Intuitive Readings'] },
     { key: 'faith', name: 'Faith & Spirit', short: 'Faith', cats: ['Faith & Spiritual Growth'] },
-    { key: 'wellness', name: 'Wellness & Self Care', short: 'Wellness', cats: ['Nutrition & Fitness', 'Perimenopause & Menopause', 'Beauty & Skincare'] },
+    { key: 'wellness', name: 'Wellness & Self Care', short: 'Wellness', cats: ['Nutrition & Fitness', 'Whole Body Wellness', 'Perimenopause & Menopause', 'Beauty & Skincare'] },
     { key: 'shop', name: 'Shop', short: 'Shop', cats: ['Handmade & Gifts'] }
   ];
   /* Where each offer and community shows. Your ticks in the Updater win. With no ticks, her categories and formats decide. */
@@ -1653,7 +1653,7 @@
   var PLACE_CATS = {
     skool: ['Skool Tools & Apps', 'Skool Community Growth', 'Promo & Networking'],
     business: ['Business Coaching & Strategy', 'Social Media & Content', 'Websites, Funnels & Tech', 'AI & Automation Support', 'Virtual Assistants & Admin', 'Branding, Design & Photography', 'Money Mindset & Wealth'],
-    yourself: ['Life & Purpose Coaching', 'Money Mindset & Wealth', 'Manifestation', 'Hypnosis & Subconscious Work', 'Quantum Journeys Hypnosis', 'Energy Healing', 'Human Design & Astrology', 'Intuitive Readings', 'Relationship & Family Coaching', 'Faith & Spiritual Growth', 'Nutrition & Fitness', 'Perimenopause & Menopause'],
+    yourself: ['Life & Purpose Coaching', 'Money Mindset & Wealth', 'Manifestation', 'Hypnosis & Subconscious Work', 'Quantum Journeys Hypnosis', 'Energy Healing', 'Human Design & Astrology', 'Intuitive Readings', 'Relationship & Family Coaching', 'Faith & Spiritual Growth', 'Nutrition & Fitness', 'Whole Body Wellness', 'Perimenopause & Menopause'],
     shop: ['Handmade & Gifts', 'Beauty & Skincare']
   };
   var TRAIN_FMT = 'Training or Certification';
@@ -1695,7 +1695,7 @@
     ['Skool & community', PLACE_CATS.skool],
     ['Business & marketing', ['Business Coaching & Strategy', 'Social Media & Content', 'Websites, Funnels & Tech', 'AI & Automation Support', 'Virtual Assistants & Admin', 'Branding, Design & Photography']],
     ['Healing & spiritual', ['Energy Healing', 'Hypnosis & Subconscious Work', 'Quantum Journeys Hypnosis', 'Human Design & Astrology', 'Intuitive Readings', 'Manifestation', 'Faith & Spiritual Growth']],
-    ['Coaching & wellness', ['Life & Purpose Coaching', 'Money Mindset & Wealth', 'Relationship & Family Coaching', 'Nutrition & Fitness', 'Perimenopause & Menopause', 'Beauty & Skincare', 'Handmade & Gifts']]
+    ['Coaching & wellness', ['Life & Purpose Coaching', 'Money Mindset & Wealth', 'Relationship & Family Coaching', 'Nutrition & Fitness', 'Whole Body Wellness', 'Perimenopause & Menopause', 'Beauty & Skincare', 'Handmade & Gifts']]
   ];
   var groupOf = function (cat) {
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].cats.indexOf(cat) !== -1) return GROUPS[i];
@@ -1720,7 +1720,7 @@
     'Perimenopause & Menopause': '\uD83C\uDF3A',
     'Energy Healing': '\u2728', 'Hypnosis & Subconscious Work': '\uD83C\uDF00', 'Quantum Journeys Hypnosis': '\uD83C\uDF0C', 'Faith & Spiritual Growth': '\uD83D\uDD4A\uFE0F', 'Money Mindset & Wealth': '\uD83D\uDCB0', 'Manifestation': '\uD83E\uDE84', 'Life & Purpose Coaching': '\uD83E\uDDED',
     'Relationship & Family Coaching': '\uD83D\uDC9E', 'Business Coaching & Strategy': '\uD83D\uDCC8', 'Human Design & Astrology': '\uD83C\uDF19',
-    'Intuitive Readings': '\uD83D\uDD2E', 'Nutrition & Fitness': '\uD83C\uDF3F', 'Beauty & Skincare': '\uD83C\uDF38',
+    'Intuitive Readings': '\uD83D\uDD2E', 'Nutrition & Fitness': '\uD83C\uDF3F', 'Whole Body Wellness': '\uD83E\uDEB7', 'Beauty & Skincare': '\uD83C\uDF38',
     'Social Media & Content': '\uD83D\uDCF1', 'Websites, Funnels & Tech': '\uD83D\uDCBB', 'AI & Automation Support': '\uD83E\uDD16',
     'Virtual Assistants & Admin': '\uD83D\uDDC2\uFE0F', 'Branding, Design & Photography': '\uD83D\uDCF8', 'Handmade & Gifts': '\uD83C\uDF81',
     'Skool Community Growth': '\uD83C\uDF31', 'Skool Tools & Apps': '\uD83E\uDDF0'
@@ -4297,7 +4297,7 @@
       ['Mindset & Growth', ['Life & Purpose Coaching', 'Money Mindset & Wealth', 'Manifestation', 'Hypnosis & Subconscious Work', 'Relationship & Family Coaching']],
       ['Spiritual & Energy', ['Energy Healing', 'Quantum Journeys Hypnosis', 'Human Design & Astrology', 'Intuitive Readings']],
       ['Faith & Spirit', ['Faith & Spiritual Growth']],
-      ['Wellness & Self Care', ['Nutrition & Fitness', 'Perimenopause & Menopause']]
+      ['Wellness & Self Care', ['Nutrition & Fitness', 'Whole Body Wellness', 'Perimenopause & Menopause']]
     ];
     DOOR_ORDER.map(function (k) { return { key: k, name: PILLARS[k].name, ask: PILLARS[k].ask, cats: PLACE_CATS[k] || [] }; }).forEach(function (g) {
       var sec = el('div', 'cat-group');
